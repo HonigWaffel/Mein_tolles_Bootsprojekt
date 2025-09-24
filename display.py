@@ -25,4 +25,5 @@ class SpeedDisplay(tk.Tk):
 if __name__ == "__main__":
     app = SpeedDisplay()
     app.attributes("-fullscreen", True)  # Vollbild, wie ein richtiges Instrument
+    app.config(cursor="none")
     app.mainloop()
