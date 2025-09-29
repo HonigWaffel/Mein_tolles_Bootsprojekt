@@ -1,6 +1,13 @@
+# import ----------------------------------------------------------------------
 import tkinter as tk
 import time
 import random
+
+# from ------------------------------------------------------------------------
+
+from tkinter import Menu
+
+# code ------------------------------------------------------------------------
 
 class SpeedDisplay(tk.Tk):
     def __init__(self):
@@ -15,7 +22,7 @@ class SpeedDisplay(tk.Tk):
         self.update_speed()
 
     def update_speed(self):
-        # Hier später echte Daten einfügen (z. B. aus NMEA2000 oder SignalK)
+        # Hier später echte Daten einfügen
         simulated_speed = round(random.uniform(0, 25), 1)
         self.speed_label.config(text=f"{simulated_speed} kn")
 
