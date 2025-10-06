@@ -1,8 +1,7 @@
 import tkinter as tk
-import random
 
 class SpeedDisplay(tk.Tk):
-    def __init__(self, config, parser=None):
+    def __init__(self, config, parser):
         super().__init__()
 
         self.parser = parser
@@ -11,7 +10,7 @@ class SpeedDisplay(tk.Tk):
         self.title("Schiffs-Display")
         self.configure(bg=config.BG_COLOR)
 
-        # Label für Geschwindigkeit
+        # Speed Label
         self.speed_label = tk.Label(
             self,
             text="0.0 kn",
@@ -19,11 +18,22 @@ class SpeedDisplay(tk.Tk):
             fg=config.FG_COLOR_SPEED,
             bg=config.BG_COLOR
         )
-        self.speed_label.pack(expand=True)
+        self.speed_label.grid(row=0, column=0, padx=20, pady=20, sticky="nsew")
 
-        # Update-Intervall & Datenquelle
-        self.update_interval = config.UPDATE_INTERVAL_MS
-        self.use_dummy_data = config.USE_DUMMY_DATA
+        # Depth Label
+        self.depth_label = tk.Label(
+            self,
+            text="0.00 m",
+            font=config.FONT_SPEED,
+            fg=config.FG_COLOR_SPEED,
+            bg=config.BG_COLOR
+        )
+        self.depth_label.grid(row=0, column=1, padx=20, pady=20, sticky="nsew")
+
+        # Grid-Layout expandieren lassen
+        self.grid_columnconfigure(0, weight=1)
+        self.grid_columnconfigure(1, weight=1)
+        self.grid_rowconfigure(0, weight=1)
 
         # Vollbild & Cursor
         if config.FULLSCREEN:
@@ -31,14 +41,19 @@ class SpeedDisplay(tk.Tk):
         if config.HIDE_CURSOR:
             self.config(cursor="none")
 
+        # Update-Intervall
+        self.update_interval = config.UPDATE_INTERVAL_MS
+
         # Update starten
-        self.update_speed()
+        self.update_display()
 
-    def update_speed(self):
-        if self.use_dummy_data or self.parser is None:
-            simulated_speed = round(random.uniform(0, 25), 1)
-        else:
-            simulated_speed = self.parser.speed  # aktuelle Daten vom Parser
+    def update_display(self):
+        # Werte vom Parser holen
+        speed = getattr(self.parser, "speed", 0.0)
+        depth = getattr(self.parser, "depth", 0.0)
 
-        self.speed_label.config(text=f"{simulated_speed:.1f} kn")
-        self.after(self.update_interval, self.update_speed)
+        self.speed_label.config(text=f"{speed:.1f} kn")
+        self.depth_label.config(text=f"{depth:.2f} m")
+
+        # nach Intervall erneut aufrufen
+        self.after(self.update_interval, self.update_display)
