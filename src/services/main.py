@@ -1,6 +1,6 @@
 from services import config
-from services.parser import DataParser
-from services.read_bus import CANReader
+from applications.parser import DataParser
+from drivers.read_bus import CANReader
 from gui.display import SpeedDisplay
 
 def main():
