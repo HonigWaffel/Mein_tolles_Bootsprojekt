@@ -52,7 +52,7 @@ class SpeedDisplay(tk.Tk):
         speed = getattr(self.parser, "speed", 0.0)
         depth = getattr(self.parser, "depth", 0.0)
 
-        self.speed_label.config(text=f"{speed:.1f} kn")
+        self.speed_label.config(text=f"{speed:.2f} kn")
         self.depth_label.config(text=f"{depth:.2f} m")
 
         # nach Intervall erneut aufrufen

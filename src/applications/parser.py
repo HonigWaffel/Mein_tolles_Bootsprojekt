@@ -34,7 +34,7 @@ class DataParser:
 
     def _update_dummy(self):
         """Erzeuge Zufallswerte für Test"""
-        self.speed = round(random.uniform(0, 25), 1)   # 0-25 kn
+        self.speed = round(random.uniform(0, 25), 2)   # 0-25 kn
         self.depth = round(random.uniform(0, 100), 2)  # 0-100 m
 
     def _update_real(self):
