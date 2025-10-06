@@ -2,8 +2,10 @@ import tkinter as tk
 import random
 
 class SpeedDisplay(tk.Tk):
-    def __init__(self, config):
+    def __init__(self, config, parser=None):
         super().__init__()
+
+        self.parser = parser
 
         # Fenster konfigurieren
         self.title("Schiffs-Display")
@@ -33,10 +35,10 @@ class SpeedDisplay(tk.Tk):
         self.update_speed()
 
     def update_speed(self):
-        if self.use_dummy_data:
+        if self.use_dummy_data or self.parser is None:
             simulated_speed = round(random.uniform(0, 25), 1)
         else:
-            simulated_speed = 0  # Hier später echte Daten
+            simulated_speed = self.parser.speed  # aktuelle Daten vom Parser
 
-        self.speed_label.config(text=f"{simulated_speed} kn")
+        self.speed_label.config(text=f"{simulated_speed:.1f} kn")
         self.after(self.update_interval, self.update_speed)
