@@ -14,9 +14,9 @@ class home_view(FloatLayout):
         super().__init__(**kwargs)
 
 
-        self.add_widget(Image(source='/Users/paul/Desktop/Sirius 26 - Skål/Skal Logo/skalnurlogo.png',
-                        size_hint = (0.12, 0.12),
-                        pos_hint = {'x':0,'top': 1}))
+        #self.add_widget(Image(source='/Users/paul/Desktop/Sirius 26 - Skål/Skal Logo/skalnurlogo.png',
+         #               size_hint = (0.12, 0.12),
+          #              pos_hint = {'x':0,'top': 1}))
 
         self.head = Label(text='BOOTSDATEN',
                               font_size = 40,
