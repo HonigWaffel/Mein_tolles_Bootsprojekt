@@ -12,49 +12,49 @@ class HomeView(FloatLayout):
         self.app = app
 
         # Überschrift
-        self.head = Label(text='BOOTSDATEN',
-                          font_size=40,
-                          color=(0, 0, 0, 1),
-                          size_hint=(1, 0.1),
-                          pos_hint={'top': 1})
+        self.head = Label(text = 'BOOTSDATEN',
+                          font_size = 40,
+                          color = "#000000", #(0, 0, 0, 1),
+                          size_hint = (1, 0.1),
+                          pos_hint = {'top': 1})
         self.add_widget(self.head)
 
         # Tiefe
-        self.depth_label = Label(text='DEPTH',
-                                 font_size=50,
-                                 color=(0, 0, 0, 1),
-                                 size_hint=(0.4, 0.1),
-                                 pos_hint={'x': 0.1, 'top': 0.7})
+        self.depth_label = Label(text = 'DEPTH',
+                                 font_size = 50,
+                                 color = "#000000",
+                                 size_hint = (0.4, 0.1),
+                                 pos_hint = {'x': 0.1, 'top': 0.7})
         self.add_widget(self.depth_label)
 
-        self.depth_value = Label(text='0.0 m',
-                                 font_size=70,
-                                 color=(0, 0.4, 0.4, 1),
-                                 size_hint=(0.4, 0.15),
-                                 pos_hint={'x': 0.1, 'top': 0.6})
+        self.depth_value = Label(text = '0.0 m',
+                                 font_size = 70,
+                                 color = "#006666",
+                                 size_hint = (0.4, 0.15),
+                                 pos_hint = {'x': 0.1, 'top': 0.6})
         self.add_widget(self.depth_value)
 
         # Speed
         self.speed_label = Label(text='SPEED',
                                  font_size=50,
-                                 color=(0, 0, 0, 1),
-                                 size_hint=(0.4, 0.1),
-                                 pos_hint={'right': 0.9, 'top': 0.7})
+                                 color = "#000000",
+                                 size_hint = (0.4, 0.1),
+                                 pos_hint = {'right': 0.9, 'top': 0.7})
         self.add_widget(self.speed_label)
 
-        self.speed_value = Label(text='0.0 kn',
-                                 font_size=70,
-                                 color=(0, 0.4, 0.4, 1),
-                                 size_hint=(0.4, 0.15),
-                                 pos_hint={'right': 0.9, 'top': 0.6})
+        self.speed_value = Label(text = '0.0 kn',
+                                 font_size = 70,
+                                 color = "#006666",
+                                 size_hint = (0.4, 0.15),
+                                 pos_hint = {'right': 0.9, 'top': 0.6})
         self.add_widget(self.speed_value)
 
         # Menü-Button
-        self.button_menu = Button(text='MENÜ',
-                                  size_hint=(0.08, 0.08),
-                                  bold=True,
-                                  background_color=(0.2, 0.8, 0.8, 1),
-                                  pos_hint={'right': 1, 'bottom': 1})
+        self.button_menu = Button(text = 'MENÜ',
+                                  size_hint = (0.08, 0.08),
+                                  bold = True,
+                                  background_color = "#33cccc",
+                                  pos_hint = {'right': 1, 'bottom': 1})
         self.button_menu.bind(on_press=self.open_menu)
         self.add_widget(self.button_menu)
 
@@ -79,19 +79,19 @@ class MenuView(FloatLayout):
         self.app = app
 
         # Menü-Überschrift
-        self.menu_label = Label(text='MENÜ',
-                                font_size=30,
-                                color=(0.2, 0.8, 0.8, 1),
-                                size_hint=(1, 0.2),
-                                pos_hint={'top': 1})
+        self.menu_label = Label(text = 'MENÜ',
+                                font_size = 30,
+                                color = "#33cccc",
+                                size_hint = (1, 0.2),
+                                pos_hint = {'top': 1})
         self.add_widget(self.menu_label)
 
         # Exit-Button
-        self.button_exit = Button(text='EXIT',
-                                  size_hint=(0.08, 0.08),
-                                  bold=True,
-                                  background_color=(0.2, 0.8, 0.8, 1),
-                                  pos_hint={'right': 1, 'bottom': 1})
+        self.button_exit = Button(text = 'EXIT',
+                                size_hint = (0.08, 0.08),
+                                bold = True,
+                                background_color = "#33cccc",
+                                pos_hint = {'right': 1, 'bottom': 1})
         self.button_exit.bind(on_press=self.back_home)
         self.add_widget(self.button_exit)
 
