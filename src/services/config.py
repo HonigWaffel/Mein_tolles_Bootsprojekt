@@ -16,6 +16,6 @@ USE_DUMMY_DATA = True      # True = Zufallswerte, False = echte Daten aus CAN
 HIDE_CURSOR = True         # Mauszeiger ausblenden
 
 # --- CAN Einstellungen ---
-CAN_ENABLED = False        # True = CAN aktivieren, False = komplett ignorieren
+CAN_ENABLED = True         # True = CAN aktivieren, False = komplett ignorieren
 CAN_CHANNEL = "can0"       # "can0" auf Raspberry Pi
 CAN_BITRATE = 250000       # Standard für NMEA2000

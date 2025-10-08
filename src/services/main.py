@@ -1,21 +1,22 @@
 from services import config
 from gui.display import SpeedDisplay
 from applications.parser import DataParser
-# Optional: von drivers.read_bus import CANReader
+from drivers.read_bus import CANReader
 
 def main():
     parser = DataParser(config)
-    parser.start()
 
-    # Optional: echte CAN-Daten
-    # can_reader = CANReader(config, parser)
-    # can_reader.start()
+    if not config.USE_DUMMY_DATA:
+        can_reader = CANReader(config, parser)
+        can_reader.start()
+    else:
+        parser.start_dummy()
 
-    app = SpeedDisplay(config, parser)
-    app.mainloop()
+    gui = SpeedDisplay(config, parser)
+    gui.mainloop()
 
     parser.stop()
-    # can_reader.stop() # falls CAN aktiv
+    can_reader.stop() # falls CAN aktiv
 
 if __name__ == "__main__":
     main()

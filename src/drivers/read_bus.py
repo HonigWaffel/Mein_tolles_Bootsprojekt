@@ -18,8 +18,15 @@ class CANReader:
         bus = can.interface.Bus(channel=self.channel, bustype='socketcan')
         while self.running:
             msg = bus.recv()
-            self.parser.update_from_can(msg)
+            if msg is not None:
+                self._handle_message(msg)
             time.sleep(0.01)
+
+    def _handle_message(self, msg):
+        # PGN aus der CAN-ID extrahieren
+        pgn = (msg.arbitration_id >> 8) & 0x1FFFF
+        data = msg.data  # bytearray mit 8 Bytes
+        self.parser.update_from_can(pgn, data)
 
     def stop(self):
         self.running = False
