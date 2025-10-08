@@ -10,8 +10,10 @@ from kivy.clock import Clock
 import random
 
 class home_view(FloatLayout):
-    def __init__(self,**kwargs):
+    def __init__(self, app,**kwargs):
         super().__init__(**kwargs)
+
+        self.app = app
 
 
         #self.add_widget(Image(source='/Users/paul/Desktop/Sirius 26 - Skål/Skal Logo/skalnurlogo.png',
@@ -66,7 +68,7 @@ class home_view(FloatLayout):
         Clock.schedule_interval(self.update_daten, 1) # Update der Daten jede Sekunde
     
     def button_behavior(self, *args):
-        app.screen_manager.current = 'menuview'
+        self.app.screen_manager.current = 'menuview'
 
 # Random Ausgabe von Werten der Tiefe
     def update_daten(self, dt): 
@@ -76,9 +78,11 @@ class home_view(FloatLayout):
         self.speed_wert.text = f'{speed} kn'
 
 class menu_view(FloatLayout):
-    def __init__(self,**kwargs):
+    def __init__(self, app,**kwargs):
         super().__init__(**kwargs)
         
+        self.app = app
+
         self.Menue = Label(text='MENÜ',
                               font_size = 30,
                               color = '#33cccc',
@@ -97,12 +101,16 @@ class menu_view(FloatLayout):
 
     
     def button_behavior(self, *args):
-        app.screen_manager.current = 'homeview'
-
+        self.app.screen_manager.current = 'homeview'
 
 
 class Schiffsmonitor(App):
-    def build (self, config, parser):
+    def __init__(self, config=None, parser=None, **kwargs):
+        super().__init__(**kwargs)
+        self.config_data = config
+        self.parser = parser
+
+    def build (self):
         Window.clearcolor = (1, 1, 1, 1)
         self.screen_manager = ScreenManager()
 

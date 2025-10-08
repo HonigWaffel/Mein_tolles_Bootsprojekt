@@ -12,7 +12,7 @@ def main():
     # can_reader.start()
 
     app = Schiffsmonitor(config, parser)
-    app.mainloop()
+    app.run()
 
     parser.stop()
     # can_reader.stop() # falls CAN aktiv
