@@ -1,5 +1,6 @@
 from kivy.app import App
 from kivy.uix.floatlayout import FloatLayout
+from kivy.uix.image import Image
 from kivy.uix.label import Label
 from kivy.uix.button import Button
 from kivy.uix.screenmanager import ScreenManager, Screen
@@ -11,9 +12,9 @@ class HomeView(FloatLayout):
         super().__init__(**kwargs)
         self.app = app
 
-        #self.add_widget(Image(source='/Users/paul/Desktop/Sirius 26 - Skål/Skal Logo/skalnurlogo.png',
-        #                size_hint = (0.12, 0.12),
-        #                pos_hint = {'x':0,'top': 1}))
+        self.add_widget(Image(source='/home/Indy/Desktop/Master_Code/src/images/skalnurlogo.png',
+                        size_hint = (0.12, 0.12),
+                        pos_hint = {'x':0,'top': 1}))
 
         # Überschrift
         self.head = Label(text = 'BOOTSDATEN',
