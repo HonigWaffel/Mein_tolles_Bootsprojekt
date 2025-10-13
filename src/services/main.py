@@ -1,5 +1,5 @@
 from services import config
-from gui.display import SpeedDisplay
+from gui.display import Schiffsmonitor
 from applications.parser import DataParser
 # Optional: von drivers.read_bus import CANReader
 
@@ -11,8 +11,8 @@ def main():
     # can_reader = CANReader(config, parser)
     # can_reader.start()
 
-    app = SpeedDisplay(config, parser)
-    app.mainloop()
+    app = Schiffsmonitor(config, parser)
+    app.run()
 
     parser.stop()
     # can_reader.stop() # falls CAN aktiv
