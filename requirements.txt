@@ -1,2 +1,2 @@
-requests        # für HTTP-Anfragen an Signal K Server
-Pillow          # für Bildbearbeitung, falls du Icons/Grafiken einbinden willst
+Kivy		# zur erstellung der GUI
+CAN		# Für die Kommunikation
