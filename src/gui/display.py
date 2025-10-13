@@ -11,6 +11,10 @@ class HomeView(FloatLayout):
         super().__init__(**kwargs)
         self.app = app
 
+        #self.add_widget(Image(source='/Users/paul/Desktop/Sirius 26 - Skål/Skal Logo/skalnurlogo.png',
+        #                size_hint = (0.12, 0.12),
+        #                pos_hint = {'x':0,'top': 1}))
+
         # Überschrift
         self.head = Label(text = 'BOOTSDATEN',
                           font_size = 40,
@@ -112,6 +116,8 @@ class Schiffsmonitor(App):
             Window.fullscreen = True
         if getattr(self.config_data, 'HIDE_CURSOR', True):
             Window.show_cursor = False
+
+        Window.clearcolor = (1, 1, 1, 1)
 
         # Screens erstellen
         home = HomeView(app=self)
