@@ -69,14 +69,14 @@ class HomeView(FloatLayout):
                                  font_size=50,
                                  color = "#000000",
                                  size_hint = (0.4, 0.1),
-                                 pos_hint = {'right': 0.9, 'top': 0.7})
+                                 pos_hint = {'right': 0.7, 'top': 0.7})
         self.add_widget(self.speed_label)
 
         self.speed_value = Label(text = '0.0 kn',
                                  font_size = 70,
                                  color = "#006666",
                                  size_hint = (0.4, 0.15),
-                                 pos_hint = {'right': 0.9, 'top': 0.6})
+                                 pos_hint = {'right': 0.7, 'top': 0.6})
         self.add_widget(self.speed_value)
 
         # Wind
@@ -229,14 +229,14 @@ class NightView(FloatLayout):
                                  font_size=50,
                                  color = "#FFFFFF",
                                  size_hint = (0.4, 0.1),
-                                 pos_hint = {'right': 0.9, 'top': 0.7})
+                                 pos_hint = {'right': 0.7, 'top': 0.7})
         self.add_widget(self.speed_label)
 
         self.speed_value = Label(text = '0.0 kn',
                                  font_size = 70,
                                  color = "#FFFFFF",
                                  size_hint = (0.4, 0.15),
-                                 pos_hint = {'right': 0.9, 'top': 0.6})
+                                 pos_hint = {'right': 0.7, 'top': 0.6})
         self.add_widget(self.speed_value)
 
         # Wind
