@@ -247,12 +247,12 @@ class NightView(FloatLayout):
                                  pos_hint = {'right':1, 'top':0.7})
         self.add_widget(self.wind_label)
 
-        self.wind_wert = Label(text='0.0 kn',
+        self.wind_value = Label(text='0.0 kn',
                                 font_size = 70,
                                 color = "#FFFFFF",
                                 size_hint = (0.4, 0.15),
                                 pos_hint = {'right':1, 'top':0.6})
-        self.add_widget(self.wind_wert)
+        self.add_widget(self.wind_value)
 
         # Exit-Button
         self.button_back = Button(text='EXIT',
@@ -265,7 +265,7 @@ class NightView(FloatLayout):
         self.add_widget(self.button_back)
 
         # Daten-Update jede Sekunde
-        Clock.schedule_interval(self.update_data, 1)
+        Clock.schedule_interval(self.update_data, self.app.config_data.UPDATE_INTERVAL_MS/1000)
 
     def _update_rect(self, instance, value):
         self.rect.pos = instance.pos
@@ -273,11 +273,13 @@ class NightView(FloatLayout):
 
     def update_data(self, dt):
         # Werte aus Parser holen, falls vorhanden
-        speed = getattr(self.app.parser, 'speed', 0.0)
-        depth = getattr(self.app.parser, 'depth', 0.0)
+        speed   = getattr(self.app.parser, 'speed', 0.0)
+        depth   = getattr(self.app.parser, 'depth', 0.0)
+        wind    = getattr(self.app.parser, 'wind' , 0.0)
 
         self.speed_value.text = f'{speed:.1f} kn'
         self.depth_value.text = f'{depth:.2f} m'
+        self.wind_value.text  = f'{wind:.2f} kn'
 
         self.update_uhrzeit()   
 
