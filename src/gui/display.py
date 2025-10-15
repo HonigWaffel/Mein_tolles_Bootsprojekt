@@ -45,7 +45,7 @@ class HomeView(FloatLayout):
                                    font_size = 20,
                                    color='#000000',
                                    size_hint = (0.3,0.05),
-                                   pos_hint= {'right':1, 'top':0.96}, 
+                                   pos_hint= {'right':1, 'top':0.95}, 
                                    halign = 'right') # Text rechtsbündig)
         self.add_widget(self.uhrzeit_label)
 
@@ -54,14 +54,14 @@ class HomeView(FloatLayout):
                                  font_size = 50,
                                  color = "#000000",
                                  size_hint = (0.4, 0.1),
-                                 pos_hint = {'x': 0.1, 'top': 0.7})
+                                 pos_hint = {'left':1, 'top': 0.7})
         self.add_widget(self.depth_label)
 
         self.depth_value = Label(text = '0.0 m',
                                  font_size = 70,
                                  color = "#006666",
                                  size_hint = (0.4, 0.15),
-                                 pos_hint = {'x': 0.1, 'top': 0.6})
+                                 pos_hint = {'left':1, 'top': 0.6})
         self.add_widget(self.depth_value)
 
         # LOG
@@ -205,7 +205,7 @@ class NightView(FloatLayout):
                                    font_size = 20,
                                    color="#FFFFFF",
                                    size_hint = (0.3,0.05),
-                                   pos_hint= {'right':1, 'top':0.96}, 
+                                   pos_hint= {'right':1, 'top':0.95}, 
                                    halign = 'right') # Text rechtsbündig)
         self.add_widget(self.uhrzeit_label)
 
@@ -214,14 +214,14 @@ class NightView(FloatLayout):
                                  font_size = 50,
                                  color = "#FFFFFF",
                                  size_hint = (0.4, 0.1),
-                                 pos_hint = {'x': 0.1, 'top': 0.7})
+                                 pos_hint = {'left':1, 'top': 0.7})
         self.add_widget(self.depth_label)
 
         self.depth_value = Label(text = '0.0 m',
                                  font_size = 70,
                                  color = "#FFFFFF",
                                  size_hint = (0.4, 0.15),
-                                 pos_hint = {'x': 0.1, 'top': 0.6})
+                                 pos_hint = {'left': 1, 'top': 0.6})
         self.add_widget(self.depth_value)
 
         # LOG
