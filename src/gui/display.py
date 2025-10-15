@@ -42,7 +42,7 @@ class SpeedDisplay(tk.Tk):
             self.config(cursor="none")
 
         # Update-Intervall
-        self.update_interval = config.UPDATE_INTERVAL_MS
+        self.update_interval = config.UPDATE_INTERVAL_MS / 1000
 
         # Update starten
         self.update_display()

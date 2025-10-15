@@ -10,7 +10,7 @@ FONT_SPEED = ("Helvetica", 72)  # Schriftart für Geschwindigkeit
 UPDATE_INTERVAL_MS = 100  # Aktualisierung alle X ms
 
 # --- Dummy-Daten für Test ---
-USE_DUMMY_DATA = True      # True = Zufallswerte, False = echte Daten aus CAN
+USE_DUMMY_DATA = False      # True = Zufallswerte, False = echte Daten aus CAN
 
 # --- Cursor ---
 HIDE_CURSOR = True         # Mauszeiger ausblenden
