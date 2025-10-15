@@ -255,11 +255,11 @@ class NightView(FloatLayout):
         self.add_widget(self.wind_wert)
 
         # Exit-Button
-        self.button_back = Button(text = 'EXIT',
+        self.button_back = Button(text='EXIT',
                                 size_hint = (0.08, 0.08),
                                 bold = True,
                                 background_color = "#000000",
-                                color = '#FFFFFF'
+                                color = '#FFFFFF',
                                 pos_hint = {'right': 1, 'bottom': 1})
         self.button_back.bind(on_press=self.back_to_home)
         self.add_widget(self.button_back)
@@ -289,7 +289,7 @@ class NightView(FloatLayout):
         self.datum_label.text = datum_text
         self.uhrzeit_label.text = uhrzeit_text
     
-     def back_to_home(self, *args):
+    def back_to_home(self, *args):
         # Hintergrund wieder auf weiß setzten
         Window.clearcolor = (1,1,1,1)
         self.app.screen_manager.current = 'homeview'
