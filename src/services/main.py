@@ -1,7 +1,8 @@
-from services import config
-from gui.display import SpeedDisplay
-from applications.parser import DataParser
-from drivers.read_bus import CANReader
+from services               import config
+from gui.display            import SpeedDisplay
+from applications.parser    import DataParser
+from drivers.read_bus       import CANReader
+from drivers.write_bus      import CANWriter
 
 def main():
     parser = DataParser(config)
