@@ -17,13 +17,13 @@ logging.basicConfig(
 
 def main():
     parser = DataParser(config)
-    can_reader = None
 
-    if config.CAN_ENABLED and not config.USE_DUMMY_DATA:
+    if not config.USE_DUMMY_DATA:
         can_reader = CANReader(config, parser)
         can_reader.start()
-    elif config.USE_DUMMY_DATA:
+    else:
         parser.start_dummy()
+
 
 
     app = Schiffsmonitor(config, parser)
