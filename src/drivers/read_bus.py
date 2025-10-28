@@ -1,6 +1,7 @@
 import can
 import threading
 import time
+import os
 
 class CANReader:
     def __init__(self, config, parser):
@@ -15,12 +16,25 @@ class CANReader:
         thread.start()
 
     def _read_loop(self):
+        while not os.path.exists("/sys/class/net/can0"):
+            #print("Warte auf can0...")
+            time.sleep(1)
+
+        bus = can.interface.Bus(channel=self.channel, bustype='socketcan')
+        #print("can0 bereit, lese Daten...")
+
+        while self.running:
+            msg = bus.recv(1.0)
+            if msg is not None:
+                self._handle_message(msg)
+    """
         bus = can.interface.Bus(channel=self.channel, bustype='socketcan')
         while self.running:
             msg = bus.recv()
             if msg is not None:
                 self._handle_message(msg)
             time.sleep(0.01)
+    """
 
     def _handle_message(self, msg):
         # PGN aus der CAN-ID extrahieren
