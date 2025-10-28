@@ -16,17 +16,14 @@ class CANReader:
         thread.start()
 
     def _read_loop(self):
-        while not os.path.exists("/sys/class/net/can0"):
-            #print("Warte auf can0...")
+        wait_time = 0
+        while not os.path.exists(f"/sys/class/net/{self.channel}"):
+            if wait_time > 10:  # nach 10 Sekunden abbrechen
+                print(f"Kein {self.channel} gefunden, CAN deaktiviert.")
+                return
             time.sleep(1)
+            wait_time += 1
 
-        bus = can.interface.Bus(channel=self.channel, bustype='socketcan')
-        #print("can0 bereit, lese Daten...")
-
-        while self.running:
-            msg = bus.recv(1.0)
-            if msg is not None:
-                self._handle_message(msg)
     """
         bus = can.interface.Bus(channel=self.channel, bustype='socketcan')
         while self.running:

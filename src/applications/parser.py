@@ -30,6 +30,8 @@ class DataParser:
         while self.running:
             if self.use_dummy:
                 self._update_dummy()
+            time.sleep(self.update_interval)
+
 
     def _update_dummy(self):
         """Erzeuge Zufallswerte für Test"""
