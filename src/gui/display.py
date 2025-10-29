@@ -284,57 +284,57 @@ class HomeView(FloatLayout):
         # Links-Oben Anzeige
         if anzeige_config.links_oben_anzeige == 'tiefe':
 
-            self.links_oben_wert.text = f'{self.tiefe} m'
+            self.links_oben_wert.text = f'{(self.tiefe):.2f} m'
         elif anzeige_config.links_oben_anzeige == 'speed':
             
-            self.links_oben_wert.text = f'{self.speed} kn'
+            self.links_oben_wert.text = f'{(self.speed):.2f} kn'
         elif anzeige_config.links_oben_anzeige == 'wasser_temp':
             
-            self.links_oben_wert.text = f'{self.wasser_temp}°C'
+            self.links_oben_wert.text = f'{(self.wasser_temp):.2f}°C'
         elif anzeige_config.links_oben_anzeige == 'log':
             
-            self.links_oben_wert.text = f'{self.log} nm'
+            self.links_oben_wert.text = f'{(self.log):.2f} nm'
         elif anzeige_config.links_oben_anzeige == 'wind':
             
-            self.links_oben_wert.text = f'{self.wind} kn'
+            self.links_oben_wert.text = f'{(self.wind):.2f} kn'
         elif anzeige_config.links_oben_anzeige == 'leer':
             self.links_oben_wert.text = ''
 
         # Mitte-Oben Anzeige
         if anzeige_config.mitte_oben_anzeige == 'tiefe':
             
-            self.mitte_oben_wert.text = f'{self.tiefe} m'
+            self.mitte_oben_wert.text = f'{(self.tiefe):.2f} m'
         elif anzeige_config.mitte_oben_anzeige == 'speed':
             
-            self.mitte_oben_wert.text = f'{self.speed} kn'
+            self.mitte_oben_wert.text = f'{(self.speed):.2f} kn'
         elif anzeige_config.mitte_oben_anzeige == 'wasser_temp':
             
-            self.mitte_oben_wert.text = f'{self.wasser_temp}°C'
+            self.mitte_oben_wert.text = f'{(self.wasser_temp):.2f}°C'
         elif anzeige_config.mitte_oben_anzeige == 'log':
             
-            self.mitte_oben_wert.text = f'{self.log} nm'
+            self.mitte_oben_wert.text = f'{(self.log):.2f} nm'
         elif anzeige_config.mitte_oben_anzeige == 'wind':
             
-            self.mitte_oben_wert.text = f'{self.wind} kn'
+            self.mitte_oben_wert.text = f'{(self.wind):.2f} kn'
         elif anzeige_config.mitte_oben_anzeige == 'leer':
             self.mitte_oben_wert.text = ''
 
         # Rechts-Oben Anzeige
         if anzeige_config.rechts_oben_anzeige == 'tiefe':
             
-            self.rechts_oben_wert.text = f'{self.tiefe} m'
+            self.rechts_oben_wert.text = f'{(self.tiefe):.2f} m'
         elif anzeige_config.rechts_oben_anzeige == 'speed':
             
-            self.rechts_oben_wert.text = f'{self.speed} kn'
+            self.rechts_oben_wert.text = f'{(self.speed):.2f} kn'
         elif anzeige_config.rechts_oben_anzeige == 'wasser_temp':
             
-            self.rechts_oben_wert.text = f'{self.wasser_temp}°C'
+            self.rechts_oben_wert.text = f'{(self.wasser_temp):.2f}°C'
         elif anzeige_config.rechts_oben_anzeige == 'log':
             
-            self.rechts_oben_wert.text = f'{self.log} nm'
+            self.rechts_oben_wert.text = f'{(self.log):.2f} nm'
         elif anzeige_config.rechts_oben_anzeige == 'wind':
             
-            self.rechts_oben_wert.text = f'{self.wind} kn'
+            self.rechts_oben_wert.text = f'{(self.wind):.2f} kn'
         elif anzeige_config.rechts_oben_anzeige == 'leer':
             self.rechts_oben_wert.text = ''
         
@@ -342,57 +342,57 @@ class HomeView(FloatLayout):
         # Links-Mitte Anzeige
         if anzeige_config.links_mitte_anzeige == 'tiefe':
             
-            self.links_mitte_wert.text = f'{self.tiefe} m'
+            self.links_mitte_wert.text = f'{((self.tiefe):.2f):.2f} m'
         elif anzeige_config.links_mitte_anzeige == 'speed':
             
-            self.links_mitte_wert.text = f'{self.speed} kn'
+            self.links_mitte_wert.text = f'{(self.speed):.2f} kn'
         elif anzeige_config.links_mitte_anzeige == 'wasser_temp':
             
-            self.links_mitte_wert.text = f'{self.wasser_temp}°C'
+            self.links_mitte_wert.text = f'{(self.wasser_temp):.2f}°C'
         elif anzeige_config.links_mitte_anzeige == 'log':
             
-            self.links_mitte_wert.text = f'{self.log} nm'
+            self.links_mitte_wert.text = f'{(self.log):.2f} nm'
         elif anzeige_config.links_mitte_anzeige == 'wind':
             
-            self.links_mitte_wert.text = f'{self.wind} kn'
+            self.links_mitte_wert.text = f'{(self.wind):.2f} kn'
         elif anzeige_config.links_mitte_anzeige == 'leer':
             self.links_mitte_wert.text = ''
 
         # Mitte-Mitte Anzeige
         if anzeige_config.mitte_mitte_anzeige == 'tiefe':
             
-            self.mitte_mitte_wert.text = f'{self.tiefe} m'
+            self.mitte_mitte_wert.text = f'{(self.tiefe):.2f} m'
         elif anzeige_config.mitte_mitte_anzeige == 'speed':
             
-            self.mitte_mitte_wert.text = f'{self.speed} kn'
+            self.mitte_mitte_wert.text = f'{(self.speed):.2f} kn'
         elif anzeige_config.mitte_mitte_anzeige == 'wasser_temp':
             
-            self.mitte_mitte_wert.text = f'{self.wasser_temp}°C'
+            self.mitte_mitte_wert.text = f'{(self.wasser_temp):.2f}°C'
         elif anzeige_config.mitte_mitte_anzeige == 'log':
             
-            self.mitte_mitte_wert.text = f'{self.log} nm'
+            self.mitte_mitte_wert.text = f'{(self.log):.2f} nm'
         elif anzeige_config.mitte_mitte_anzeige == 'wind':
             
-            self.mitte_mitte_wert.text = f'{self.wind} kn'
+            self.mitte_mitte_wert.text = f'{(self.wind):.2f} kn'
         elif anzeige_config.mitte_mitte_anzeige == 'leer':
             self.mitte_mitte_wert.text = ''
 
         # Rechts-Mitte Anzeige
         if anzeige_config.rechts_mitte_anzeige == 'tiefe':
             
-            self.rechts_mitte_wert.text = f'{self.tiefe} m'
+            self.rechts_mitte_wert.text = f'{(self.tiefe):.2f} m'
         elif anzeige_config.rechts_mitte_anzeige == 'speed':
             
-            self.rechts_mitte_wert.text = f'{self.speed} kn'
+            self.rechts_mitte_wert.text = f'{(self.speed):.2f} kn'
         elif anzeige_config.rechts_mitte_anzeige == 'wasser_temp':
             
-            self.rechts_mitte_wert.text = f'{self.wasser_temp}°C'
+            self.rechts_mitte_wert.text = f'{(self.wasser_temp):.2f}°C'
         elif anzeige_config.rechts_mitte_anzeige == 'log':
             
-            self.rechts_mitte_wert.text = f'{self.log} nm'
+            self.rechts_mitte_wert.text = f'{(self.log):.2f} nm'
         elif anzeige_config.rechts_mitte_anzeige == 'wind':
             
-            self.rechts_mitte_wert.text = f'{self.wind} kn'
+            self.rechts_mitte_wert.text = f'{(self.wind):.2f} kn'
         elif anzeige_config.rechts_mitte_anzeige == 'leer':
             self.rechts_mitte_wert.text = ''
 
@@ -400,38 +400,38 @@ class HomeView(FloatLayout):
         # Links-Unten Anzeige
         if anzeige_config.links_unten_anzeige == 'tiefe':
             
-            self.links_unten_wert.text = f'{self.tiefe} m'
+            self.links_unten_wert.text = f'{(self.tiefe):.2f} m'
         elif anzeige_config.links_unten_anzeige == 'speed':
             
-            self.links_unten_wert.text = f'{self.speed} kn'
+            self.links_unten_wert.text = f'{(self.speed):.2f} kn'
         elif anzeige_config.links_unten_anzeige == 'wasser_temp':
             
-            self.links_unten_wert.text = f'{self.wasser_temp}°C'
+            self.links_unten_wert.text = f'{(self.wasser_temp):.2f}°C'
         elif anzeige_config.links_unten_anzeige == 'log':
             
-            self.links_unten_wert.text = f'{self.log} nm'
+            self.links_unten_wert.text = f'{(self.log):.2f} nm'
         elif anzeige_config.links_unten_anzeige == 'wind':
             
-            self.links_unten_wert.text = f'{self.wind} kn'
+            self.links_unten_wert.text = f'{(self.wind):.2f} kn'
         elif anzeige_config.links_unten_anzeige == 'leer':
             self.links_unten_wert.text = ''
 
         # Rechts-Unten Anzeige
         if anzeige_config.rechts_unten_anzeige == 'tiefe':
             
-            self.rechts_unten_wert.text = f'{self.tiefe} m'
+            self.rechts_unten_wert.text = f'{(self.tiefe):.2f} m'
         elif anzeige_config.rechts_unten_anzeige == 'speed':
             
-            self.rechts_unten_wert.text = f'{self.speed} kn'
+            self.rechts_unten_wert.text = f'{(self.speed):.2f} kn'
         elif anzeige_config.rechts_unten_anzeige == 'wasser_temp':
             
-            self.rechts_unten_wert.text = f'{self.wasser_temp}°C'
+            self.rechts_unten_wert.text = f'{(self.wasser_temp):.2f}°C'
         elif anzeige_config.rechts_unten_anzeige == 'log':
             
-            self.rechts_unten_wert.text = f'{self.log} nm'
+            self.rechts_unten_wert.text = f'{(self.log):.2f} nm'
         elif anzeige_config.rechts_unten_anzeige == 'wind':
             
-            self.rechts_unten_wert.text = f'{self.wind} kn'
+            self.rechts_unten_wert.text = f'{(self.wind):.2f} kn'
         elif anzeige_config.rechts_unten_anzeige == 'leer':
             self.rechts_unten_wert.text = ''
 
@@ -537,11 +537,11 @@ class MenuView(FloatLayout):
 
     # Funktionen für die Dropdown-Optionen
     def open_settings(self):
-       app.screen_manager.current = 'nightview'
+       self.app.screen_manager.current = 'nightview'
         # app.screen_manager.current = 'settingsview'
 
     def open_config(self):
-        app.screen_manager.current = 'configview'
+        self.app.screen_manager.current = 'configview'
 
     #def open_animation(self):
     #   app.screen_manager.current = 'animationview'   
