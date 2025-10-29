@@ -74,7 +74,7 @@ class DataParser:
             pass
     
     def send_night_mode_inactiv(self):
-        self.can_writer.send_message(2, 123456, b'\x01\x01\x01\x01\xFF\xFF\xFF\xFF')
+        self.can_writer.send_message(2, 123451, b'\xFF\xFF\xFF\xFF')
 
     def send_night_mode_activ(self):
-        self.can_writer.send_message(2, 123456, b'\xFF\xFF\xFF\xFF\x01\x01\x01\x01')
+        self.can_writer.send_message(2, 123452, b'\x01\x01\x01\x01')
