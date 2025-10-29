@@ -1,8 +1,19 @@
 from services               import config
-from gui.display            import SpeedDisplay
+from gui.display            import Schiffsmonitor
 from applications.parser    import DataParser
 from drivers.read_bus       import CANReader
 from drivers.write_bus      import CANWriter
+import logging, sys
+
+logging.basicConfig(
+    level=logging.DEBUG,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    handlers=[
+        logging.FileHandler("/home/Indy/display_debug.log"),
+        logging.StreamHandler(sys.stdout)
+    ]
+)
+
 
 def main():
     parser = DataParser(config)
@@ -13,11 +24,15 @@ def main():
     else:
         parser.start_dummy()
 
-    gui = SpeedDisplay(config, parser)
-    gui.mainloop()
+
+
+    app = Schiffsmonitor(config, parser)
+    app.run()
 
     parser.stop()
-    can_reader.stop() # falls CAN aktiv
+    if can_reader:
+        can_reader.stop()
+
 
 if __name__ == "__main__":
     main()

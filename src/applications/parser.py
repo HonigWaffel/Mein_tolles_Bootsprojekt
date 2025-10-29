@@ -11,6 +11,7 @@ class DataParser:
         # Aktuelle Werte
         self.speed = 0.0
         self.depth = 0.0
+        self.wind  = 0.0
 
         self.running = False
         self.update_interval = config.UPDATE_INTERVAL_MS / 1000  # ms → sek
@@ -29,11 +30,14 @@ class DataParser:
         while self.running:
             if self.use_dummy:
                 self._update_dummy()
+            time.sleep(self.update_interval)
+
 
     def _update_dummy(self):
         """Erzeuge Zufallswerte für Test"""
         self.speed = round(random.uniform(0, 25), 2)   # 0-25 kn
         self.depth = round(random.uniform(0, 100), 2)  # 0-100 m
+        self.wind  = round(random.uniform(0, 25), 2)
 
     def update_from_can(self, pgn, data):
         """Dekodiert CAN-Daten basierend auf PGN"""
