@@ -12,6 +12,7 @@ class DataParser:
         self.speed = 0.0
         self.depth = 0.0
         self.wind  = 0.0
+        self.log   = 0.0
 
         self.running = False
         self.update_interval = config.UPDATE_INTERVAL_MS / 1000  # ms → sek
@@ -38,6 +39,7 @@ class DataParser:
         self.speed = round(random.uniform(0, 25), 2)   # 0-25 kn
         self.depth = round(random.uniform(0, 100), 2)  # 0-100 m
         self.wind  = round(random.uniform(0, 25), 2)
+        self.log   = round(random.uniform(0, 100),2)
 
     def update_from_can(self, pgn, data):
         """Dekodiert CAN-Daten basierend auf PGN"""
