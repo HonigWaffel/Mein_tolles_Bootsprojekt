@@ -549,7 +549,7 @@ class MenuView(FloatLayout):
     #def show_info(self):
 ######################################################
 class ConfigView(FloatLayout):
-    def __init__(self,**kwargs):
+    def __init__(self,app,**kwargs):
         super().__init__(**kwargs)
         self.app = app
 
