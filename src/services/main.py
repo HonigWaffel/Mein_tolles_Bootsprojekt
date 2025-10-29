@@ -21,6 +21,9 @@ def main():
     if not config.USE_DUMMY_DATA:
         can_reader = CANReader(config, parser)
         can_reader.start()
+
+        can_writer =CANWriter(config)
+        can_writer.send_message(123456, b'\x0\x01\x02\x03\x04\x05\x6\x7')
     else:
         parser.start_dummy()
 
