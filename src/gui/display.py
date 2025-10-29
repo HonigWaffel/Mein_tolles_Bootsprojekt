@@ -172,7 +172,6 @@ class MenuView(FloatLayout):
         self.rect.size = instance.size
     def back_home(self, *args):
         self.app.screen_manager.current = 'homeview'
-        self.app.parser.send_night_mode_inactiv()
     def Night_behavior(self, *args):
         self.app.screen_manager.current = 'nightview'
         self.app.parser.send_night_mode_activ()
@@ -298,6 +297,7 @@ class NightView(FloatLayout):
         # Hintergrund wieder auf weiß setzten
         Window.clearcolor = (1,1,1,1)
         self.app.screen_manager.current = 'homeview'
+        self.app.parser.send_night_mode_inactiv()
 
 
 class Schiffsmonitor(App):
