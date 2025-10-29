@@ -104,7 +104,7 @@ class HomeView(FloatLayout):
         self.add_widget(self.button_menu)
 
         # Daten-Update jede Sekunde
-        Clock.schedule_interval(self.update_data, 1)
+        Clock.schedule_interval(self.update_data, self.app.config_data.UPDATE_INTERVAL_MS/1000)
 
     def _update_rect(self, instance, value):
         self.rect.pos = instance.pos
@@ -118,7 +118,7 @@ class HomeView(FloatLayout):
         speed = getattr(self.app.parser, 'speed', 0.0)
         depth = getattr(self.app.parser, 'depth', 0.0)
 
-        self.speed_value.text = f'{speed:.1f} kn'
+        self.speed_value.text = f'{speed:.2f} kn'
         self.depth_value.text = f'{depth:.2f} m'
 
         self.update_uhrzeit()   
@@ -172,8 +172,11 @@ class MenuView(FloatLayout):
         self.rect.size = instance.size
     def back_home(self, *args):
         self.app.screen_manager.current = 'homeview'
+        self.app.parser.send_night_mode_inactiv()
     def Night_behavior(self, *args):
         self.app.screen_manager.current = 'nightview'
+        self.app.parser.send_night_mode_activ()
+
 
 
 class NightView(FloatLayout):
