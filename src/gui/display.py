@@ -530,7 +530,7 @@ class MenuView(FloatLayout):
         
         
         
-        # Funktionen für die verschiedenen Optionen -> Noch nicht eingebunden!!!
+        # Funktionen für die verschiedenen Optionen
         if option_id == 'Helligkeit':
             self.open_settings()
         elif option_id == 'Anzeige Konfiguration':
@@ -547,17 +547,17 @@ class MenuView(FloatLayout):
         # app.screen_manager.current = 'settingsview'
 
     def open_config(self):
-        self.app.screen_manager.current = 'configview'
+        self.app.screen_manager.current = 'nightview'
 
     def open_animation(self):
-        self.app.screen_manager.current = 'configview'
+        self.app.screen_manager.current = 'nightview'
     #   app.screen_manager.current = 'animationview'   
 
     def show_info(self):
-        self.app.screen_manager.current = 'configview'
+        self.app.screen_manager.current = 'nightview'
 
 ######################################################
-class ConfigView(FloatLayout):
+'''class ConfigView(FloatLayout):
     def __init__(self,app,**kwargs):
         super().__init__(**kwargs)
         self.app = app
@@ -1014,7 +1014,7 @@ class ConfigView(FloatLayout):
             self.dropdown_rechts_unten.dismiss()
             self.main_button_rechts_unten.text = button.text
             self.aktuelle_rechts_unten_anzeige = option_id
-    
+'''    
 
 class NightView(FloatLayout):
     def __init__(self, app, **kwargs):
@@ -1169,9 +1169,9 @@ class Schiffsmonitor(App):
         screen_night.add_widget(night)
         self.screen_manager.add_widget(screen_night)
 
-        config = ConfigView(app=self)
-        screen_config = Screen(name='configview')
-        screen_config.add_widget(config)
-        self.screen_manager.add_widget(screen_config)
+        #config = ConfigView(app=self)
+        #screen_config = Screen(name='configview')
+        #screen_config.add_widget(config)
+        #self.screen_manager.add_widget(screen_config)
 
         return self.screen_manager
