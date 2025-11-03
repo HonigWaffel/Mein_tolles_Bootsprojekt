@@ -656,16 +656,17 @@ class MenuView(FloatLayout):   #Chats version
                 height=44,
                 background_color=(0.2, 0.8, 0.8, 1)
             )
+
             btn.bind(on_release=lambda btn, opt=option_id, dd=dropdown: self.dropdown_select(btn, opt, dd))
             dropdown.add_widget(btn)
         dropdown.open(instance)
 
     def dropdown_select(self, button, option_id, dropdown):
-        #dropdown.dismiss()
-        Clock.schedule_once(lambda dt: dropdown.dismiss(), 0)
+        dropdown.dismiss()
         if option_id == 'Helligkeit':
             self.open_settings()
         elif option_id == 'Anzeige Konfiguration':
+            dropdown.dismiss()
             self.open_config()
         elif option_id == 'Bootsanimation':
             self.open_animation()
@@ -693,7 +694,7 @@ class MenuView(FloatLayout):   #Chats version
 
     def show_info(self):
         self.app.screen_manager.current = 'nightview'
-
+        
 ######################################################
 '''class ConfigView(FloatLayout):
     def __init__(self,app,**kwargs):
