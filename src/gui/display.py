@@ -533,7 +533,7 @@ class MenuView(FloatLayout):
                 height=44,
                 background_color=(0.2, 0.8, 0.8, 1)
             )
-            btn.bind(on_release=lambda btn, opt=option_id: self.dropdown_select(btn, opt))
+            btn.bind(on_release=lambda btn, opt=option_id, dd=dropdown: self.dropdown_select(btn, opt, dd))
             dropdown.add_widget(btn)
 
         dropdown.open(instance)
@@ -547,22 +547,11 @@ class MenuView(FloatLayout):
     def Night_behavior(self, *args):
         self.app.screen_manager.current = 'nightview'
 
-    def dropdown_select(self, button, option_id, dropdown):
-        dropdown.dismiss()  # Menü schließen
-        if option_id == 'Helligkeit':
-            self.open_settings()
-        elif option_id == 'Anzeige Konfiguration':
-            self.open_config()
-        elif option_id == 'Bootsanimation':
-            self.open_animation()
-        elif option_id == 'info':
-            self.show_info()
-
 
     
      # Funktion für Dropdown-Auswahl
-    def dropdown_select(self, button, option_id):
-        self.dropdown.dismiss()
+    def dropdown_select(self, button, option_id, dropdown):
+        dropdown.dismiss()
         
         # Funktionen für die verschiedenen Optionen
         if option_id == 'Helligkeit':
@@ -672,7 +661,8 @@ class MenuView(FloatLayout):   #Chats version
         dropdown.open(instance)
 
     def dropdown_select(self, button, option_id, dropdown):
-        dropdown.dismiss()
+        #dropdown.dismiss()
+        Clock.schedule_once(lambda dt: dropdown.dismiss(), 0)
         if option_id == 'Helligkeit':
             self.open_settings()
         elif option_id == 'Anzeige Konfiguration':
