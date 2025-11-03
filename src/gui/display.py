@@ -691,7 +691,7 @@ class MenuView(FloatLayout):   #Chats version
 
     def open_animation(self):
         self.app.screen_manager.current = 'nightview'
-
+ 
     def show_info(self):
         self.app.screen_manager.current = 'nightview'
         
