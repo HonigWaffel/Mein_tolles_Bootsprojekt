@@ -17,6 +17,13 @@ import math
 
 #####################################################
 # Globale Konfiguration für Anzeige-Einstellungen
+
+def safe_float(value):
+    try:
+        return float(value)
+    except (ValueError, TypeError):
+        return 0.0
+    
 class AnzeigeKonfiguration:
     def __init__(self):
         self.links_oben_anzeige = 'tiefe'
@@ -45,12 +52,12 @@ anzeige_config = AnzeigeKonfiguration()
 class HomeView(FloatLayout):
     def __init__(self, app, **kwargs):
         super().__init__(**kwargs)
-        self.app = app
-        self.tiefe = '0.00 m'
-        self.speed = '0.00 kn'
-        self.wasser_temp = '0.00 °C'
-        self.log = '0.00 nm'
-        self.wind = '0.00 kn'
+        self.app            = app
+        self.tiefe          = 0.00
+        self.speed          = 0.00
+        self.wasser_temp    = 0.00
+        self.log            = 0.00
+        self.wind           = 0.00
 
         with self.canvas.before:
             Color(1,1,1,1)
@@ -223,7 +230,7 @@ class HomeView(FloatLayout):
         self.add_widget(self.button_menu)
 
         # Daten-Update jede Sekunde
-        Clock.schedule_interval(self.update_data, 1)
+        Clock.schedule_interval(self.update_data, self.app.config_data.UPDATE_INTERVAL_MS/1000)
         
         # Anzeigen initialisieren
         self.update_anzeige_titel()
@@ -238,12 +245,11 @@ class HomeView(FloatLayout):
 
     def update_data(self, dt):
         # Werte aus Parser holen, falls vorhanden
-        self.speed = getattr(self.app.parser, 'speed', 0.0)
-        self.tiefe = getattr(self.app.parser, 'depth', 0.0)
-        self.wasser_temp =getattr(self.app.parser, 'watertemp', 0.0)
-        self.log = getattr(self.app.parser, 'log', 0.0)
-        self.wind = getattr(self.app.parser, 'wind', 0.0)
-
+        self.speed          = safe_float(getattr(self.app.parser, 'speed', 0.0))
+        self.tiefe          = safe_float(getattr(self.app.parser, 'depth', 0.0))
+        self.wasser_temp    = safe_float(getattr(self.app.parser, 'watertemp', 0.0))
+        self.log            = safe_float(getattr(self.app.parser, 'log', 0.0))
+        self.wind           = safe_float(getattr(self.app.parser, 'wind', 0.0))
         
         self.update_uhrzeit()
         self.update_anzeigen()   
@@ -290,7 +296,7 @@ class HomeView(FloatLayout):
             self.links_oben_wert.text = f'{(self.speed):.2f} kn'
         elif anzeige_config.links_oben_anzeige == 'wasser_temp':
             
-            self.links_oben_wert.text = f'{(self.wasser_temp):.2f}°C'
+            self.links_oben_wert.text = f'{(self.wasser_temp):.2f} °C'
         elif anzeige_config.links_oben_anzeige == 'log':
             
             self.links_oben_wert.text = f'{(self.log):.2f} nm'
@@ -309,7 +315,7 @@ class HomeView(FloatLayout):
             self.mitte_oben_wert.text = f'{(self.speed):.2f} kn'
         elif anzeige_config.mitte_oben_anzeige == 'wasser_temp':
             
-            self.mitte_oben_wert.text = f'{(self.wasser_temp):.2f}°C'
+            self.mitte_oben_wert.text = f'{(self.wasser_temp):.2f} °C'
         elif anzeige_config.mitte_oben_anzeige == 'log':
             
             self.mitte_oben_wert.text = f'{(self.log):.2f} nm'
@@ -328,7 +334,7 @@ class HomeView(FloatLayout):
             self.rechts_oben_wert.text = f'{(self.speed):.2f} kn'
         elif anzeige_config.rechts_oben_anzeige == 'wasser_temp':
             
-            self.rechts_oben_wert.text = f'{(self.wasser_temp):.2f}°C'
+            self.rechts_oben_wert.text = f'{(self.wasser_temp):.2f} °C'
         elif anzeige_config.rechts_oben_anzeige == 'log':
             
             self.rechts_oben_wert.text = f'{(self.log):.2f} nm'
@@ -342,13 +348,13 @@ class HomeView(FloatLayout):
         # Links-Mitte Anzeige
         if anzeige_config.links_mitte_anzeige == 'tiefe':
             
-            self.links_mitte_wert.text = f'{((self.tiefe):.2f):.2f} m'
+            self.links_mitte_wert.text = f'{(self.tiefe):.2f} m'
         elif anzeige_config.links_mitte_anzeige == 'speed':
             
             self.links_mitte_wert.text = f'{(self.speed):.2f} kn'
         elif anzeige_config.links_mitte_anzeige == 'wasser_temp':
             
-            self.links_mitte_wert.text = f'{(self.wasser_temp):.2f}°C'
+            self.links_mitte_wert.text = f'{(self.wasser_temp):.2f} °C'
         elif anzeige_config.links_mitte_anzeige == 'log':
             
             self.links_mitte_wert.text = f'{(self.log):.2f} nm'
@@ -367,7 +373,7 @@ class HomeView(FloatLayout):
             self.mitte_mitte_wert.text = f'{(self.speed):.2f} kn'
         elif anzeige_config.mitte_mitte_anzeige == 'wasser_temp':
             
-            self.mitte_mitte_wert.text = f'{(self.wasser_temp):.2f}°C'
+            self.mitte_mitte_wert.text = f'{(self.wasser_temp):.2f} °C'
         elif anzeige_config.mitte_mitte_anzeige == 'log':
             
             self.mitte_mitte_wert.text = f'{(self.log):.2f} nm'
@@ -386,7 +392,7 @@ class HomeView(FloatLayout):
             self.rechts_mitte_wert.text = f'{(self.speed):.2f} kn'
         elif anzeige_config.rechts_mitte_anzeige == 'wasser_temp':
             
-            self.rechts_mitte_wert.text = f'{(self.wasser_temp):.2f}°C'
+            self.rechts_mitte_wert.text = f'{(self.wasser_temp):.2f} °C'
         elif anzeige_config.rechts_mitte_anzeige == 'log':
             
             self.rechts_mitte_wert.text = f'{(self.log):.2f} nm'
@@ -406,7 +412,7 @@ class HomeView(FloatLayout):
             self.links_unten_wert.text = f'{(self.speed):.2f} kn'
         elif anzeige_config.links_unten_anzeige == 'wasser_temp':
             
-            self.links_unten_wert.text = f'{(self.wasser_temp):.2f}°C'
+            self.links_unten_wert.text = f'{(self.wasser_temp):.2f} °C'
         elif anzeige_config.links_unten_anzeige == 'log':
             
             self.links_unten_wert.text = f'{(self.log):.2f} nm'
@@ -425,7 +431,7 @@ class HomeView(FloatLayout):
             self.rechts_unten_wert.text = f'{(self.speed):.2f} kn'
         elif anzeige_config.rechts_unten_anzeige == 'wasser_temp':
             
-            self.rechts_unten_wert.text = f'{(self.wasser_temp):.2f}°C'
+            self.rechts_unten_wert.text = f'{(self.wasser_temp):.2f} °C'
         elif anzeige_config.rechts_unten_anzeige == 'log':
             
             self.rechts_unten_wert.text = f'{(self.log):.2f} nm'
@@ -929,7 +935,7 @@ class ConfigView(FloatLayout):
         self.rechter_bereich_unten.add_widget(self.anzeige_rechts_unten)
 
         # Timer für Live-Daten
-        Clock.schedule_interval(self.update_anzeigen, 1)   
+        #Clock.schedule_interval(self.update_anzeigen, self.app.config_data.UPDATE_INTERVAL_MS/1000)
 
         # Speichern-Button
         self.save_button = Button(text='SPEICHERN & ZURÜCK',
@@ -1103,16 +1109,16 @@ class NightView(FloatLayout):
         self.rect.size = instance.size
 
     def update_data(self, dt):
-        # Werte aus Parser holen, falls vorhanden
-        speed   = getattr(self.app.parser, 'speed', 0.0)
-        depth   = getattr(self.app.parser, 'depth', 0.0)
-        wind    = getattr(self.app.parser, 'wind' , 0.0)
+        # Werte aus Parser holen, sicher konvertieren
+        speed = safe_float(getattr(self.app.parser, 'speed', 0.0))
+        depth = safe_float(getattr(self.app.parser, 'depth', 0.0))
+        wind  = safe_float(getattr(self.app.parser, 'wind' , 0.0))
 
-        self.speed_value.text = f'{speed:.1f} kn'
+        self.speed_value.text = f'{speed:.2f} kn'
         self.depth_value.text = f'{depth:.2f} m'
         self.wind_value.text  = f'{wind:.2f} kn'
 
-        self.update_uhrzeit()   
+        self.update_uhrzeit()
 
     def update_uhrzeit(self):
         jetzt = datetime.now()

@@ -51,11 +51,11 @@ class DataParser:
         elif pgn == 128267:  # Depth
             # Bytes 1-2 enthalten Depth in cm
             depth_raw   = int.from_bytes(data[1:3], byteorder='little', signed=False)
-            self.depth  = round(depth_raw / 100, 2)
+            self.depth  = round(depth_raw / 100.0, 2)
 
         elif pgn == 130312:  # Water temperature
             temp_raw    = int.from_bytes(data[1:3], byteorder='little', signed=False)
-            temp_kelvin = temp_raw / 100
+            temp_kelvin = temp_raw / 100.0
             temp_celsius    = temp_kelvin - 273.15
             self.watertemp  = round(temp_celsius, 2)
 
