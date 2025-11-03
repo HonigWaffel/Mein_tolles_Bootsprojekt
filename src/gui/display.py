@@ -543,16 +543,19 @@ class MenuView(FloatLayout):
 
     # Funktionen für die Dropdown-Optionen
     def open_settings(self):
-       self.app.screen_manager.current = 'nightview'
+        self.app.screen_manager.current = 'nightview'
         # app.screen_manager.current = 'settingsview'
 
     def open_config(self):
         self.app.screen_manager.current = 'configview'
 
-    #def open_animation(self):
+    def open_animation(self):
+        self.app.screen_manager.current = 'configview'
     #   app.screen_manager.current = 'animationview'   
 
-    #def show_info(self):
+    def show_info(self):
+        self.app.screen_manager.current = 'configview'
+
 ######################################################
 class ConfigView(FloatLayout):
     def __init__(self,app,**kwargs):
