@@ -579,12 +579,11 @@ class MenuView(FloatLayout):
     def show_info(self):
         self.app.screen_manager.current = 'nightview'
 """
-class MenuView(FloatLayout):
+class MenuView(FloatLayout):   #Chats version
     def __init__(self, app, **kwargs):
         super().__init__(**kwargs)
         self.app = app
 
-        # Hintergrund
         with self.canvas.before:
             Color(1, 1, 1, 1)
             self.rect = Rectangle(size=self.size, pos=self.pos)
@@ -616,32 +615,8 @@ class MenuView(FloatLayout):
             bold=True,
             background_color=(0.2, 0.8, 0.8, 1)
         )
+        self.main_dropdown_button.bind(on_release=self.open_dropdown)
         self.dropdown_layout.add_widget(self.main_dropdown_button)
-
-        # Dropdown einmalig erstellen
-        self.dropdown = DropDown()
-        options = [
-            ('Anzeige Konfiguration', 'Anzeige Konfiguration'),
-            ('Bootsanimation', 'Bootsanimation'),
-            ('Helligkeit', 'Helligkeit'),
-            ('Geräte', 'Geräte'),
-            ('Systeminfo', 'info')
-        ]
-        for text, option_id in options:
-            btn = Button(
-                text=text,
-                size_hint_y=None,
-                height=44,
-                background_color=(0.2, 0.8, 0.8, 1)
-            )
-            # Auswahl löst Dropdown.select aus, das Dropdown schließt sich automatisch
-            btn.bind(on_release=lambda btn, opt=option_id: self.dropdown.select(opt))
-            self.dropdown.add_widget(btn)
-
-        # Dropdown öffnen, wenn Button gedrückt wird
-        self.main_dropdown_button.bind(on_release=self.dropdown.open)
-        # Auswahl verarbeiten
-        self.dropdown.bind(on_select=self.dropdown_select)
 
         # Exit-Button
         self.button_exit = Button(
@@ -665,8 +640,31 @@ class MenuView(FloatLayout):
         self.button_Night.bind(on_press=self.Night_behavior)
         self.add_widget(self.button_Night)
 
-    def dropdown_select(self, instance, option_id):
-        """Verarbeitet die Auswahl aus dem Dropdown"""
+    def open_dropdown(self, instance):
+        dropdown = DropDown()
+        options = [
+            ('Anzeige Konfiguration', 'Anzeige Konfiguration'),
+            ('Bootsanimation', 'Bootsanimation'),
+            ('Helligkeit', 'Helligkeit'),
+            ('Geräte', 'Geräte'),
+            ('Systeminfo', 'info')
+        ]
+        for text, option_id in options:
+            btn = Button(
+                text=text,
+                size_hint_y=None,
+                height=44,
+                background_color=(0.2, 0.8, 0.8, 1)
+            )
+            # WICHTIG: übergib option_id direkt als Default-Argument
+            btn.bind(on_release=lambda btn, opt=option_id: self.dropdown_select(opt, dropdown))
+            dropdown.add_widget(btn)
+
+        dropdown.open(instance)
+
+    def dropdown_select(self, option_id, dropdown):
+        dropdown.dismiss()  # sofort schließen
+        # danach die Aktionen
         if option_id == 'Helligkeit':
             self.open_settings()
         elif option_id == 'Anzeige Konfiguration':
@@ -675,6 +673,7 @@ class MenuView(FloatLayout):
             self.open_animation()
         elif option_id == 'info':
             self.show_info()
+
 
     def _update_rect(self, instance, value):
         self.rect.pos = instance.pos
@@ -694,7 +693,7 @@ class MenuView(FloatLayout):
 
     def open_animation(self):
         self.app.screen_manager.current = 'nightview'
-
+ 
     def show_info(self):
         self.app.screen_manager.current = 'nightview'
         
