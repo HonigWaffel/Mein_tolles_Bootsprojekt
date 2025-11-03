@@ -442,6 +442,7 @@ class HomeView(FloatLayout):
             self.rechts_unten_wert.text = ''
 
 #############################################################################
+"""
 class MenuView(FloatLayout):
     def __init__(self, app, **kwargs):
         super().__init__(**kwargs)
@@ -474,9 +475,10 @@ class MenuView(FloatLayout):
                                            background_color='#33cccc')
         self.dropdown_layout.add_widget(self.main_dropdown_button)
 
+        
         # Dropdown erstellen
         self.dropdown = DropDown()
-        
+
         # Dropdown-Optionen
         options = [
             ('Anzeige Konfiguration', 'Anzeige Konfiguration'),
@@ -496,7 +498,6 @@ class MenuView(FloatLayout):
 
         # Dropdown an Haupt-Button binden
         self.main_dropdown_button.bind(on_release=self.dropdown.open)
-        
 
         # Exit-Button
         self.button_exit = Button(text = 'EXIT',
@@ -516,6 +517,28 @@ class MenuView(FloatLayout):
         self.button_Night.bind(on_press=self.Night_behavior)
         self.add_widget(self.button_Night)
 
+    def open_dropdown(self, instance):
+        dropdown = DropDown()
+        options = [
+            ('Anzeige Konfiguration', 'Anzeige Konfiguration'),
+            ('Bootsanimation', 'Bootsanimation'),
+            ('Helligkeit', 'Helligkeit'),
+            ('Geräte', 'Geräte'),
+            ('Systeminfo', 'info')
+        ]
+        for text, option_id in options:
+            btn = Button(
+                text=text,
+                size_hint_y=None,
+                height=44,
+                background_color=(0.2, 0.8, 0.8, 1)
+            )
+            btn.bind(on_release=lambda btn, opt=option_id: self.dropdown_select(btn, opt))
+            dropdown.add_widget(btn)
+
+        dropdown.open(instance)
+
+
     def _update_rect(self, instance, value):
         self.rect.pos = instance.pos
         self.rect.size = instance.size
@@ -524,11 +547,22 @@ class MenuView(FloatLayout):
     def Night_behavior(self, *args):
         self.app.screen_manager.current = 'nightview'
 
+    def dropdown_select(self, button, option_id, dropdown):
+        dropdown.dismiss()  # Menü schließen
+        if option_id == 'Helligkeit':
+            self.open_settings()
+        elif option_id == 'Anzeige Konfiguration':
+            self.open_config()
+        elif option_id == 'Bootsanimation':
+            self.open_animation()
+        elif option_id == 'info':
+            self.show_info()
+
+
+    
      # Funktion für Dropdown-Auswahl
     def dropdown_select(self, button, option_id):
         self.dropdown.dismiss()
-        
-        
         
         # Funktionen für die verschiedenen Optionen
         if option_id == 'Helligkeit':
@@ -539,7 +573,7 @@ class MenuView(FloatLayout):
             self.open_animation()
         elif option_id == 'info':
             self.show_info()
-        
+
 
     # Funktionen für die Dropdown-Optionen
     def open_settings(self):
@@ -552,6 +586,120 @@ class MenuView(FloatLayout):
     def open_animation(self):
         self.app.screen_manager.current = 'nightview'
     #   app.screen_manager.current = 'animationview'   
+
+    def show_info(self):
+        self.app.screen_manager.current = 'nightview'
+"""
+class MenuView(FloatLayout):   #Chats version
+    def __init__(self, app, **kwargs):
+        super().__init__(**kwargs)
+        self.app = app
+
+        with self.canvas.before:
+            Color(1, 1, 1, 1)
+            self.rect = Rectangle(size=self.size, pos=self.pos)
+        self.bind(size=self._update_rect, pos=self._update_rect)
+
+        # Menü-Überschrift
+        self.menu_label = Label(
+            text='MENÜ',
+            font_size=40,
+            color=(0, 0, 0, 1),
+            size_hint=(1, 0.1),
+            pos_hint={'top': 1}
+        )
+        self.add_widget(self.menu_label)
+
+        # Dropdown-Menü Bereich
+        self.dropdown_layout = BoxLayout(
+            orientation='vertical',
+            size_hint=(0.4, 0.2),
+            pos_hint={'center_x': 0.5, 'center_y': 0.7},
+            spacing=20
+        )
+        self.add_widget(self.dropdown_layout)
+
+        # Haupt-Button für Dropdown
+        self.main_dropdown_button = Button(
+            text='Einstellungen',
+            size_hint=(1, 0.3),
+            bold=True,
+            background_color=(0.2, 0.8, 0.8, 1)
+        )
+        self.main_dropdown_button.bind(on_release=self.open_dropdown)
+        self.dropdown_layout.add_widget(self.main_dropdown_button)
+
+        # Exit-Button
+        self.button_exit = Button(
+            text='EXIT',
+            size_hint=(0.08, 0.08),
+            bold=True,
+            background_color=(0.2, 0.8, 0.8, 1),
+            pos_hint={'right': 1, 'bottom': 1}
+        )
+        self.button_exit.bind(on_press=self.back_home)
+        self.add_widget(self.button_exit)
+
+        # Nachtmodus-Button
+        self.button_Night = Button(
+            text='Nachtmodus',
+            size_hint=(0.15, 0.08),
+            bold=True,
+            background_color=(0.2, 0.8, 0.8, 1),
+            pos_hint={'x': 0, 'bottom': 1}
+        )
+        self.button_Night.bind(on_press=self.Night_behavior)
+        self.add_widget(self.button_Night)
+
+    def open_dropdown(self, instance):
+        dropdown = DropDown()
+        options = [
+            ('Anzeige Konfiguration', 'Anzeige Konfiguration'),
+            ('Bootsanimation', 'Bootsanimation'),
+            ('Helligkeit', 'Helligkeit'),
+            ('Geräte', 'Geräte'),
+            ('Systeminfo', 'info')
+        ]
+        for text, option_id in options:
+            btn = Button(
+                text=text,
+                size_hint_y=None,
+                height=44,
+                background_color=(0.2, 0.8, 0.8, 1)
+            )
+            btn.bind(on_release=lambda btn, opt=option_id, dd=dropdown: self.dropdown_select(btn, opt, dd))
+            dropdown.add_widget(btn)
+        dropdown.open(instance)
+
+    def dropdown_select(self, button, option_id, dropdown):
+        dropdown.dismiss()
+        if option_id == 'Helligkeit':
+            self.open_settings()
+        elif option_id == 'Anzeige Konfiguration':
+            self.open_config()
+        elif option_id == 'Bootsanimation':
+            self.open_animation()
+        elif option_id == 'info':
+            self.show_info()
+
+    def _update_rect(self, instance, value):
+        self.rect.pos = instance.pos
+        self.rect.size = instance.size
+
+    def back_home(self, *args):
+        self.app.screen_manager.current = 'homeview'
+
+    def Night_behavior(self, *args):
+        self.app.screen_manager.current = 'nightview'
+
+    def open_settings(self):
+        self.app.screen_manager.current = 'nightview'
+
+    def open_config(self):
+        self.app.screen_manager.current = 'nightview'
+
+    def open_animation(self):
+        self.app.screen_manager.current = 'nightview'
 
     def show_info(self):
         self.app.screen_manager.current = 'nightview'
