@@ -526,12 +526,9 @@ class MenuView(FloatLayout):
         dropdown.open(instance)
 
     def dropdown_select(self, option_id, dropdown):
-        #dropdown.dismiss()  # sofort schließen
+        dropdown.dismiss()  # sofort schließen
         #Clock.schedule_once(lambda dt: dropdown.dismiss(), 0.05)
         #self.dropdown = None  # Aufräumen
-
-            # Jetzt Touch-Event direkt aufrufen, um Dropdown zu schließen
-        touch = type('Touch', (), {'pos': (1, 1)})()  # Fake-Touch irgendwo außerhalb
 
         # danach die Aktionen
         if option_id == 'Helligkeit':
