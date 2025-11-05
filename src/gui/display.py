@@ -449,142 +449,6 @@ class MenuView(FloatLayout):
         self.app = app
 
         with self.canvas.before:
-            Color(1,1,1,1)
-            self.rect = Rectangle(size=self.size, pos=self.pos)
-        self.bind(size=self._update_rect, pos=self._update_rect)
-            
-        # Menü-Überschrift
-        self.menu_label = Label(text = 'MENÜ',
-                                font_size = 40,
-                                color = "#000000",
-                                size_hint = (1, 0.1),
-                                pos_hint = {'top': 1})
-        self.add_widget(self.menu_label)
-
-        # Dropdown-Menü Bereich
-        self.dropdown_layout = BoxLayout(orientation='vertical',
-                                         size_hint=(0.4, 0.2),
-                                         pos_hint={'center_x': 0.5, 'center_y': 0.7},
-                                         spacing=20)
-        self.add_widget(self.dropdown_layout)
-
-        # Haupt-Button für Dropdown
-        self.main_dropdown_button = Button(text='Einstellungen',
-                                           size_hint=(1, 0.3),
-                                           bold=True,
-                                           background_color='#33cccc')
-        self.dropdown_layout.add_widget(self.main_dropdown_button)
-
-        
-        # Dropdown erstellen
-        self.dropdown = DropDown()
-
-        # Dropdown-Optionen
-        options = [
-            ('Anzeige Konfiguration', 'Anzeige Konfiguration'),
-            ('Bootsanimation', 'Bootsanimation'),
-            ('Helligkeit', 'Helligkeit'),
-            ('Geräte', 'Geräte'),
-            ('Systeminfo', 'info')
-            
-        ]
-        for text, option_id in options:
-            btn = Button(text=text,
-                         size_hint_y=None,
-                         height=44,
-                         background_color='#33cccc')
-            btn.bind(on_release=lambda btn, opt=option_id: self.dropdown_select(btn, opt))
-            self.dropdown.add_widget(btn)
-
-        # Dropdown an Haupt-Button binden
-        self.main_dropdown_button.bind(on_release=self.dropdown.open)
-
-        # Exit-Button
-        self.button_exit = Button(text = 'EXIT',
-                                size_hint = (0.08, 0.08),
-                                bold = True,
-                                background_color = "#33cccc",
-                                pos_hint = {'right': 1, 'bottom': 1})
-        self.button_exit.bind(on_press=self.back_home)
-        self.add_widget(self.button_exit)
-
-        # Nachmodus-Button
-        self.button_Night = Button(text='Nachtmodus',
-                               size_hint=(0.15, 0.08),
-                               bold=True,
-                               background_color = '#33cccc',
-                               pos_hint ={'left':1, 'bottom':1})
-        self.button_Night.bind(on_press=self.Night_behavior)
-        self.add_widget(self.button_Night)
-
-    def open_dropdown(self, instance):
-        dropdown = DropDown()
-        options = [
-            ('Anzeige Konfiguration', 'Anzeige Konfiguration'),
-            ('Bootsanimation', 'Bootsanimation'),
-            ('Helligkeit', 'Helligkeit'),
-            ('Geräte', 'Geräte'),
-            ('Systeminfo', 'info')
-        ]
-        for text, option_id in options:
-            btn = Button(
-                text=text,
-                size_hint_y=None,
-                height=44,
-                background_color=(0.2, 0.8, 0.8, 1)
-            )
-            btn.bind(on_release=lambda btn, opt=option_id, dd=dropdown: self.dropdown_select(btn, opt, dd))
-            dropdown.add_widget(btn)
-
-        dropdown.open(instance)
-
-
-    def _update_rect(self, instance, value):
-        self.rect.pos = instance.pos
-        self.rect.size = instance.size
-    def back_home(self, *args):
-        self.app.screen_manager.current = 'homeview'
-    def Night_behavior(self, *args):
-        self.app.screen_manager.current = 'nightview'
-
-
-    
-     # Funktion für Dropdown-Auswahl
-    def dropdown_select(self, button, option_id, dropdown):
-        dropdown.dismiss()
-        
-        # Funktionen für die verschiedenen Optionen
-        if option_id == 'Helligkeit':
-            self.open_settings()
-        elif option_id == 'Anzeige Konfiguration':
-            self.open_config()
-        elif option_id == 'Bootsanimation':
-            self.open_animation()
-        elif option_id == 'info':
-            self.show_info()
-
-
-    # Funktionen für die Dropdown-Optionen
-    def open_settings(self):
-        self.app.screen_manager.current = 'nightview'
-        # app.screen_manager.current = 'settingsview'
-
-    def open_config(self):
-        self.app.screen_manager.current = 'nightview'
-
-    def open_animation(self):
-        self.app.screen_manager.current = 'nightview'
-    #   app.screen_manager.current = 'animationview'   
-
-    def show_info(self):
-        self.app.screen_manager.current = 'nightview'
-"""
-class MenuView(FloatLayout):   #Chats version
-    def __init__(self, app, **kwargs):
-        super().__init__(**kwargs)
-        self.app = app
-
-        with self.canvas.before:
             Color(1, 1, 1, 1)
             self.rect = Rectangle(size=self.size, pos=self.pos)
         self.bind(size=self._update_rect, pos=self._update_rect)
@@ -649,7 +513,6 @@ class MenuView(FloatLayout):   #Chats version
             ('Geräte', 'Geräte'),
             ('Systeminfo', 'info')
         ]
-        """
         for text, option_id in options:
             btn = Button(
                 text=text,
@@ -660,25 +523,12 @@ class MenuView(FloatLayout):   #Chats version
             # WICHTIG: übergib option_id direkt als Default-Argument
             btn.bind(on_release=lambda btn, opt=option_id: self.dropdown_select(opt, dropdown))
             dropdown.add_widget(btn)
-            """
-        for text, option_id in options:
-            btn = Button(
-                text=text,
-                size_hint_y=None,
-                height=44,
-                background_color=(0.2, 0.8, 0.8, 1)
-            )
-            def on_select(btn, opt=option_id):
-                Clock.schedule_once(lambda dt: dropdown.dismiss(), 0.1)
-                self.dropdown_select(opt, dropdown)
-
-            btn.bind(on_release=on_select)
-            dropdown.add_widget(btn)
 
         dropdown.open(instance)
 
     def dropdown_select(self, option_id, dropdown):
         #dropdown.dismiss()  # sofort schließen
+        Clock.schedule_once(lambda dt: dropdown.dismiss(), 0.1)
         # danach die Aktionen
         if option_id == 'Helligkeit':
             self.open_settings()
@@ -711,7 +561,66 @@ class MenuView(FloatLayout):   #Chats version
  
     def show_info(self):
         self.app.screen_manager.current = 'nightview'
-        
+"""
+
+class MenuView(FloatLayout):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+
+        # Haupt-Button für Dropdown
+        self.main_dropdown_button = Button(
+            text='Einstellungen',
+            size_hint=(0.3, 0.1),
+            pos_hint={'center_x': 0.5, 'center_y': 0.5}
+        )
+        self.main_dropdown_button.bind(on_release=self.open_dropdown)
+        self.add_widget(self.main_dropdown_button)
+
+        # Wiederverwendbare Dropdown-Instanz
+        self.dropdown = DropDown()
+        options = [
+            ('Anzeige Konfiguration', self.action_config),
+            ('Bootsanimation', self.action_animation),
+            ('Helligkeit', self.action_brightness),
+            ('Geräte', self.action_devices),
+            ('Systeminfo', self.action_info)
+        ]
+        for text, callback in options:
+            btn = Button(
+                text=text,
+                size_hint_y=None,
+                height=44
+            )
+            # Wenn Button gedrückt, wähle im Dropdown und verarbeite Callback
+            btn.bind(on_release=lambda btn, cb=callback: self.select_option(cb))
+            self.dropdown.add_widget(btn)
+
+    def open_dropdown(self, instance):
+        # Dropdown am Button öffnen
+        self.dropdown.open(instance)
+
+    def select_option(self, callback):
+        # Dropdown sauber schließen
+        Clock.schedule_once(lambda dt: self.dropdown.dismiss(), 0)
+        # Aktion ausführen
+        callback()
+
+    # --- Beispiel-Aktionen ---
+    def action_config(self):
+        print("Anzeige Konfiguration ausgewählt")
+
+    def action_animation(self):
+        print("Bootsanimation ausgewählt")
+
+    def action_brightness(self):
+        print("Helligkeit ausgewählt")
+
+    def action_devices(self):
+        print("Geräte ausgewählt")
+
+    def action_info(self):
+        print("Systeminfo ausgewählt")
+
 ######################################################
 '''class ConfigView(FloatLayout):
     def __init__(self,app,**kwargs):
