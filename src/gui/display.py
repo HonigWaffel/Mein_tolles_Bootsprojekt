@@ -442,7 +442,6 @@ class HomeView(FloatLayout):
             self.rechts_unten_wert.text = ''
 
 #############################################################################
-"""
 class MenuView(FloatLayout):
     def __init__(self, app, **kwargs):
         super().__init__(**kwargs)
@@ -528,7 +527,12 @@ class MenuView(FloatLayout):
 
     def dropdown_select(self, option_id, dropdown):
         #dropdown.dismiss()  # sofort schließen
-        Clock.schedule_once(lambda dt: dropdown.dismiss(), 0.1)
+        #Clock.schedule_once(lambda dt: dropdown.dismiss(), 0.05)
+        #self.dropdown = None  # Aufräumen
+
+            # Jetzt Touch-Event direkt aufrufen, um Dropdown zu schließen
+        touch = type('Touch', (), {'pos': (1, 1)})()  # Fake-Touch irgendwo außerhalb
+
         # danach die Aktionen
         if option_id == 'Helligkeit':
             self.open_settings()
@@ -538,7 +542,6 @@ class MenuView(FloatLayout):
             self.open_animation()
         elif option_id == 'info':
             self.show_info()
-
 
     def _update_rect(self, instance, value):
         self.rect.pos = instance.pos
@@ -561,40 +564,6 @@ class MenuView(FloatLayout):
  
     def show_info(self):
         self.app.screen_manager.current = 'nightview'
-"""
-
-class MenuView(FloatLayout):
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self.dropdown = None
-
-        self.main_button = Button(
-            text='Einstellungen',
-            size_hint=(0.3, 0.1),
-            pos_hint={'center_x': 0.5, 'center_y': 0.5}
-        )
-        self.main_button.bind(on_release=self.open_dropdown)
-        self.add_widget(self.main_button)
-
-    def open_dropdown(self, instance):
-        if not self.dropdown:
-            self.dropdown = DropDown()
-            options = ['Anzeige Konfiguration', 'Bootsanimation', 'Helligkeit', 'Geräte', 'Systeminfo']
-            for opt in options:
-                btn = Button(text=opt, size_hint_y=None, height=44)
-                btn.bind(on_release=lambda btn, x=opt: self.dropdown.select(x))
-                self.dropdown.add_widget(btn)
-            self.dropdown.bind(on_select=lambda dd, sel: print(f"Selected: {sel}"))
-
-        # Wenn Dropdown noch parent hat, erst dismiss + verzögert öffnen
-        def do_open(dt):
-            self.dropdown.open(instance)
-
-        if self.dropdown.attach_to_window:
-            self.dropdown.dismiss()
-            Clock.schedule_once(do_open, 0.01)
-        else:
-            do_open(0)
 
 ######################################################
 '''class ConfigView(FloatLayout):
