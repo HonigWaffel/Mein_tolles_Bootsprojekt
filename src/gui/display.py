@@ -566,60 +566,35 @@ class MenuView(FloatLayout):
 class MenuView(FloatLayout):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+        self.dropdown = None
 
-        # Haupt-Button für Dropdown
-        self.main_dropdown_button = Button(
+        self.main_button = Button(
             text='Einstellungen',
             size_hint=(0.3, 0.1),
             pos_hint={'center_x': 0.5, 'center_y': 0.5}
         )
-        self.main_dropdown_button.bind(on_release=self.open_dropdown)
-        self.add_widget(self.main_dropdown_button)
-
-        # Wiederverwendbare Dropdown-Instanz
-        self.dropdown = DropDown()
-        options = [
-            ('Anzeige Konfiguration', self.action_config),
-            ('Bootsanimation', self.action_animation),
-            ('Helligkeit', self.action_brightness),
-            ('Geräte', self.action_devices),
-            ('Systeminfo', self.action_info)
-        ]
-        for text, callback in options:
-            btn = Button(
-                text=text,
-                size_hint_y=None,
-                height=44
-            )
-            # Wenn Button gedrückt, wähle im Dropdown und verarbeite Callback
-            btn.bind(on_release=lambda btn, cb=callback: self.select_option(cb))
-            self.dropdown.add_widget(btn)
+        self.main_button.bind(on_release=self.open_dropdown)
+        self.add_widget(self.main_button)
 
     def open_dropdown(self, instance):
-        # Dropdown am Button öffnen
-        self.dropdown.open(instance)
+        if not self.dropdown:
+            self.dropdown = DropDown()
+            options = ['Anzeige Konfiguration', 'Bootsanimation', 'Helligkeit', 'Geräte', 'Systeminfo']
+            for opt in options:
+                btn = Button(text=opt, size_hint_y=None, height=44)
+                btn.bind(on_release=lambda btn, x=opt: self.dropdown.select(x))
+                self.dropdown.add_widget(btn)
+            self.dropdown.bind(on_select=lambda dd, sel: print(f"Selected: {sel}"))
 
-    def select_option(self, callback):
-        # Dropdown sauber schließen
-        Clock.schedule_once(lambda dt: self.dropdown.dismiss(), 0)
-        # Aktion ausführen
-        callback()
+        # Wenn Dropdown noch parent hat, erst dismiss + verzögert öffnen
+        def do_open(dt):
+            self.dropdown.open(instance)
 
-    # --- Beispiel-Aktionen ---
-    def action_config(self):
-        print("Anzeige Konfiguration ausgewählt")
-
-    def action_animation(self):
-        print("Bootsanimation ausgewählt")
-
-    def action_brightness(self):
-        print("Helligkeit ausgewählt")
-
-    def action_devices(self):
-        print("Geräte ausgewählt")
-
-    def action_info(self):
-        print("Systeminfo ausgewählt")
+        if self.dropdown.attach_to_window:
+            self.dropdown.dismiss()
+            Clock.schedule_once(do_open, 0.01)
+        else:
+            do_open(0)
 
 ######################################################
 '''class ConfigView(FloatLayout):
