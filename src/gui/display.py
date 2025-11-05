@@ -446,6 +446,7 @@ class MenuView(FloatLayout):
     def __init__(self, app, **kwargs):
         super().__init__(**kwargs)
         self.app = app
+        self.dropdown = None  # Aktives Dropdown
 
         with self.canvas.before:
             Color(1, 1, 1, 1)
@@ -504,7 +505,11 @@ class MenuView(FloatLayout):
         self.add_widget(self.button_Night)
 
     def open_dropdown(self, instance):
-        dropdown = DropDown()
+        if self.dropdown is not None:
+        # Bereits geöffnet, nichts tun
+            return
+        
+        self.dropdown = DropDown(auto_dismiss=True)  # bleibt offen, bis eine Option gewählt wird
         options = [
             ('Anzeige Konfiguration', 'Anzeige Konfiguration'),
             ('Bootsanimation', 'Bootsanimation'),
@@ -519,14 +524,16 @@ class MenuView(FloatLayout):
                 height=44,
                 background_color=(0.2, 0.8, 0.8, 1)
             )
-            # WICHTIG: übergib option_id direkt als Default-Argument
-            btn.bind(on_release=lambda btn, opt=option_id: self.dropdown_select(opt, dropdown))
-            dropdown.add_widget(btn)
+            btn.bind(on_release=lambda btn, opt=option_id: self.dropdown_select(opt))
+            self.dropdown.add_widget(btn)
 
-        dropdown.open(instance)
+        self.dropdown.open(instance)
 
-    def dropdown_select(self, option_id, dropdown):
-        dropdown.dismiss()  # sofort schließen
+    def dropdown_select(self, option_id):
+        if self.dropdown:
+            self.dropdown.dismiss()  # nur hier schließen
+            self.dropdown = None    
+        #dropdown.dismiss()  # sofort schließen
         #Clock.schedule_once(lambda dt: dropdown.dismiss(), 0.05)
         #self.dropdown = None  # Aufräumen
 
