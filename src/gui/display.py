@@ -393,7 +393,6 @@ class ConfigView(BaseView):
     def __init__(self,app, **kwargs):
         super().__init__(**kwargs)
         self.app = app
-        self.dropdown = None
         self._setup_ui()
 
     def _setup_ui(self):
@@ -457,7 +456,7 @@ class ConfigView(BaseView):
         container.add_widget(label)
 
         # Dropdown
-        self.dropdown = DropDown(auto_dismiss = True)
+        dropdown = DropDown(auto_dismiss = False)
         options = [
             ('Tiefe', 'tiefe'),
             ('STW', 'speed'),
@@ -470,11 +469,11 @@ class ConfigView(BaseView):
         for text, option_id in options:
             btn = Button(text=text, size_hint_y=None, height=44, background_color='#33cccc')
             btn.bind(on_release=lambda btn, opt=option_id, aid=area_id: self.bereich_auswahl(aid, btn, opt))
-            self.dropdown.add_widget(btn)
+            dropdown.add_widget(btn)
 
         # Haupt-Button
         main_button = Button(text='Auswählen', size_hint=(1, 0.01), background_color='#33cccc')
-        main_button.bind(on_release=self.dropdown.open)
+        main_button.bind(on_release=dropdown.open)
         container.add_widget(main_button)
 
         # Anzeige
@@ -482,7 +481,7 @@ class ConfigView(BaseView):
         container.add_widget(anzeige)
 
         # Widgets speichern
-        setattr(self, f'dropdown_{area_id}', self.dropdown)
+        setattr(self, f'dropdown_{area_id}', dropdown)
         setattr(self, f'main_button_{area_id}', main_button)
         setattr(self, f'anzeige_{area_id}', anzeige)
 
@@ -499,12 +498,12 @@ class ConfigView(BaseView):
 
     def bereich_auswahl(self, bereich, button, option_id):
         """Behandelt die Auswahl in einem Dropdown"""
-        self.dropdown = getattr(self, f'dropdown_{bereich}')
+        dropdown = getattr(self, f'dropdown_{bereich}')
         main_button = getattr(self, f'main_button_{bereich}')
         
-        self.dropdown.dismiss()
         main_button.text = button.text
         setattr(self, f'aktuelle_{bereich}_anzeige', option_id)
+        dropdown.dismiss()
 
     def save_konfiguration(self, instance):
 
