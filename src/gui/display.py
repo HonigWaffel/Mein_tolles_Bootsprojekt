@@ -649,6 +649,7 @@ class MenuView(FloatLayout):   #Chats version
             ('Geräte', 'Geräte'),
             ('Systeminfo', 'info')
         ]
+        """
         for text, option_id in options:
             btn = Button(
                 text=text,
@@ -659,11 +660,25 @@ class MenuView(FloatLayout):   #Chats version
             # WICHTIG: übergib option_id direkt als Default-Argument
             btn.bind(on_release=lambda btn, opt=option_id: self.dropdown_select(opt, dropdown))
             dropdown.add_widget(btn)
+            """
+        for text, option_id in options:
+            btn = Button(
+                text=text,
+                size_hint_y=None,
+                height=44,
+                background_color=(0.2, 0.8, 0.8, 1)
+            )
+            def on_select(btn, opt=option_id):
+                Clock.schedule_once(lambda dt: dropdown.dismiss(), 0.1)
+                self.dropdown_select(opt, dropdown)
+
+            btn.bind(on_release=on_select)
+            dropdown.add_widget(btn)
 
         dropdown.open(instance)
 
     def dropdown_select(self, option_id, dropdown):
-        dropdown.dismiss()  # sofort schließen
+        #dropdown.dismiss()  # sofort schließen
         # danach die Aktionen
         if option_id == 'Helligkeit':
             self.open_settings()
