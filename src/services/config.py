@@ -13,7 +13,7 @@ UPDATE_INTERVAL_MS = 100  # Aktualisierung alle X ms
 USE_DUMMY_DATA = False      # True = Zufallswerte, False = echte Daten aus CAN
 
 # --- Cursor ---
-HIDE_CURSOR = False         # Mauszeiger ausblenden
+HIDE_CURSOR = True         # Mauszeiger ausblenden
 
 # --- CAN Einstellungen ---
 CAN_ENABLED = True         # True = CAN aktivieren, False = komplett ignorieren

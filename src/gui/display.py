@@ -532,10 +532,7 @@ class MenuView(FloatLayout):
     def dropdown_select(self, option_id):
         if self.dropdown:
             self.dropdown.dismiss()  # nur hier schließen
-            self.dropdown = None    
-        #dropdown.dismiss()  # sofort schließen
-        #Clock.schedule_once(lambda dt: dropdown.dismiss(), 0.05)
-        #self.dropdown = None  # Aufräumen
+            self.dropdown = None
 
         # danach die Aktionen
         if option_id == 'Helligkeit':
