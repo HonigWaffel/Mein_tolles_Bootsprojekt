@@ -203,7 +203,8 @@ class HelligkeitPopup(Popup):
         helligkeit = int(self.helligkeit_slider.value)
         try:
             # Befehl zur Helligkeitseinstellung für HDMI-Display
-            subprocess.run(['echo', f'{helligkeit}', '>', '/sys/class/backlight/*/brightness'], shell=True)
+            #subprocess.run(['echo', f'{helligkeit}', '>', '/sys/class/backlight/*/brightness'], shell=True)
+            subprocess.run(['vcgencmd', 'display_power', '1', str(helligkeit)], check=True)
             self.dismiss()
         except subprocess.CalledProcessError as e:
             fehler_popup = Popup(
