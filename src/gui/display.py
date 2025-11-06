@@ -606,11 +606,11 @@ class HomeView(BaseView):
         self._create_number_labels()
 
         # Zahl-Anzeige des Neigungswinkels - DIREKT ZUM CONTAINER HINZUFÜGEN
-        self.angle_label = Label(text='Heel: 0.0°', font_size=30, color="#000000",
+        self.angle_label = Label(text='Heel: 0.0°', font_size=20, color="#000000",
                                 size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.45})
         self.animation_container.add_widget(self.angle_label)
 
-        self.angle_pitch_label = Label(text='Trim: 0.0°', font_size=30, color="#000000",
+        self.angle_pitch_label = Label(text='Trim: 0.0°', font_size=20, color="#000000",
                                       size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.35})
         self.animation_container.add_widget(self.angle_pitch_label)
 
@@ -619,7 +619,7 @@ class HomeView(BaseView):
         # Label für 0° - oben in der Mitte
         self.label_0 = Label(text='0°', font_size=20, color=(0, 0, 0, 1),
                            size_hint=(None, None), size=(40, 40),
-                           pos_hint={'center_x': 0.502, 'top': 0.95})
+                           pos_hint={'center_x': 0.503, 'top': 0.95})
         self.animation_container.add_widget(self.label_0)
         
         # Label für 30° - rechts oben
