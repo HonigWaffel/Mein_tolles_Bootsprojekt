@@ -378,7 +378,7 @@ class HomeView(BaseView):
         self.datum_label.text = datum_text
         self.uhrzeit_label.text = uhrzeit_text
     
-#############################################################################
+###############################################################################
 class MenuView(BaseView): 
     def __init__(self, app, **kwargs):
         super().__init__(**kwargs)
@@ -515,10 +515,8 @@ class MenuView(BaseView):
 
     def open_animation(self):
         self.app.screen_manager.current = 'nightview'
- 
-
         
-######################################################
+###############################################################################
 class ConfigView(BaseView):
     def __init__(self,app, **kwargs):
         super().__init__(**kwargs)
@@ -577,16 +575,20 @@ class ConfigView(BaseView):
         self._create_display_area('rechts_unten', 'Anzeige rechts-unten', self.anzeige_layout_unten)
 
     def _create_display_area(self, area_id, title, parent_layout):
-        """Erstellt einen Anzeigebereich mit Dropdown"""
         container = BoxLayout(orientation='vertical', size_hint=(0.3, 1), spacing=2)
         parent_layout.add_widget(container)
 
-        # Titel
-        label = Label(text=title, font_size=20, color='#000000', size_hint=(1, 0.01))
+        label = Label(text=title, font_size=20, color='#000000', size_hint=(1, 0.1))
         container.add_widget(label)
 
-        # Dropdown
-        dropdown = DropDown(auto_dismiss = False)
+        main_button = Button(text='Auswählen', size_hint=(1, 0.2), background_color='#33cccc')
+        container.add_widget(main_button)
+
+        anzeige = Label(text=f'Tiefe: 0.0', font_size=24, color='#006666', size_hint=(1, 0.2))
+        container.add_widget(anzeige)
+
+        # Dropdown einmal erstellen
+        dropdown = DropDown(auto_dismiss=True)
         options = [
             ('Tiefe', 'tiefe'),
             ('STW', 'speed'),
@@ -595,25 +597,21 @@ class ConfigView(BaseView):
             ('LOG', 'log'),
             ('--', 'leer')
         ]
-        
-        for text, option_id in options:
-            btn = Button(text=text, size_hint_y=None, height=44, background_color='#33cccc')
-            btn.bind(on_release=lambda btn, opt=option_id, aid=area_id: self.bereich_auswahl(aid, btn, opt))
-            dropdown.add_widget(btn)
 
-        # Haupt-Button
-        main_button = Button(text='Auswählen', size_hint=(1, 0.01), background_color='#33cccc')
-        
-        main_button.bind(on_release=lambda btn: dropdown.open(btn))
-        #main_button.bind(on_release=dropdown.open)
-        container.add_widget(main_button)
+        for text, opt_id in options:
+            b = Button(text=text, size_hint_y=None, height=44)
+            b.bind(on_release=lambda b, opt=opt_id: self.bereich_auswahl(area_id, b, opt, dropdown))
+            dropdown.add_widget(b)
 
-        # Anzeige
-        anzeige = Label(text=f'{options[0][0]}: 0.0', font_size=24, color='#006666', size_hint=(1, 0.01))
-        container.add_widget(anzeige)
-
-        # Widgets speichern
         setattr(self, f'dropdown_{area_id}', dropdown)
+
+        # Button öffnet Dropdown nur, wenn es noch nicht offen ist
+        def open_dropdown(btn):
+            if not dropdown.attach_to_window:
+                dropdown.open(btn)
+
+        main_button.bind(on_release=open_dropdown)
+
         setattr(self, f'main_button_{area_id}', main_button)
         setattr(self, f'anzeige_{area_id}', anzeige)
 
@@ -628,14 +626,13 @@ class ConfigView(BaseView):
         self.aktuelle_links_unten_anzeige = anzeige_config.links_unten_anzeige
         self.aktuelle_rechts_unten_anzeige = anzeige_config.rechts_unten_anzeige
 
-    def bereich_auswahl(self, bereich, button, option_id):
-        """Behandelt die Auswahl in einem Dropdown"""
-        dropdown = getattr(self, f'dropdown_{bereich}')
+    def bereich_auswahl(self, bereich, button, option_id, dropdown):
         main_button = getattr(self, f'main_button_{bereich}')
-        
         main_button.text = button.text
         setattr(self, f'aktuelle_{bereich}_anzeige', option_id)
-        dropdown.dismiss()
+        dropdown.dismiss()  # Dropdown schließt nach Auswahl
+
+
 
     def save_konfiguration(self, instance):
 
@@ -684,6 +681,7 @@ class ConfigView(BaseView):
                 else:
                     anzeige_widget.text = f'{titel}: {wert}'
 
+###############################################################################
 class NightView(BaseView):
     def __init__(self, app, **kwargs):
         super().__init__(background_color=(0, 0, 0, 1), **kwargs)
