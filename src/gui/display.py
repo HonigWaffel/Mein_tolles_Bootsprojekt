@@ -540,7 +540,7 @@ class AnimationView(BaseView):
         #self.angle_pitch_label.text = f'Trim: {angle:+.1f}°'
         
         # Neigungsanzeige aktualisieren
-        self.inclinometer.update_angle(angle)
+        # self.inclinometer.update_angle(angle)
 
 class HomeView(BaseView):
     def __init__(self, app, **kwargs):
@@ -575,7 +575,10 @@ class HomeView(BaseView):
                                             pos_hint= {'right':1, 'top':0.95}, 
                                             halign = 'right') # Text rechtsbündig)
         
-         # Anzeigebereiche
+        # Animation Container
+        self._setup_animation()
+        
+        # Anzeigebereiche
         self._setup_display_areas()
 
         # Menü Button
@@ -589,6 +592,47 @@ class HomeView(BaseView):
         self.update_anzeige_titel()
         self.update_anzeigen()
 
+    def _setup_animation(self):
+        """Setup für die Neigungsanimation"""
+        self.animation_container = FloatLayout(size_hint=(0.35, 0.35),
+                                              pos_hint={'x': 0.325, 'y': 0})
+        self.add_widget(self.animation_container)
+
+        # Neigungsanzeige Widget
+        self.inclinometer = BoatInclinometer(size_hint=(0.8, 0.8),
+                                           pos_hint={'center_x': 0.5, 'center_y': 0.5})
+        self.animation_container.add_widget(self.inclinometer)
+
+        self._create_number_labels()
+
+        # Zahl-Anzeige des Neigungswinkels - DIREKT ZUM CONTAINER HINZUFÜGEN
+        self.angle_label = Label(text='Heel: 0.0°', font_size=30, color="#000000",
+                                size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.45})
+        self.animation_container.add_widget(self.angle_label)
+
+        self.angle_pitch_label = Label(text='Trim: 0.0°', font_size=30, color="#000000",
+                                      size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.35})
+        self.animation_container.add_widget(self.angle_pitch_label)
+
+    def _create_number_labels(self):
+        """Erstellt Text-Labels für die Zahlen außerhalb des Kreises"""
+        # Label für 0° - oben in der Mitte
+        self.label_0 = Label(text='0°', font_size=20, color=(0, 0, 0, 1),
+                           size_hint=(None, None), size=(40, 40),
+                           pos_hint={'center_x': 0.502, 'top': 0.95})
+        self.animation_container.add_widget(self.label_0)
+        
+        # Label für 30° - rechts oben
+        self.label_30 = Label(text='30°', font_size=20, color=(0, 0, 0, 1),
+                            size_hint=(None, None), size=(50, 40),
+                            pos_hint={'right': 0.7, 'top': 0.9})
+        self.animation_container.add_widget(self.label_30)
+        
+        # Label für -30° - links oben
+        self.label_minus_30 = Label(text='-30°', font_size=20, color=(0, 0, 0, 1),
+                                  size_hint=(None, None), size=(60, 40),
+                                  pos_hint={'x': 0.3, 'top': 0.9})
+        self.animation_container.add_widget(self.label_minus_30)
 
     def _setup_display_areas(self):
         """Setup für alle Anzeigebereiche"""
@@ -642,7 +686,16 @@ class HomeView(BaseView):
         
     def button_behavior(self, *args):
         self.app.screen_manager.current = 'menuview'
+
+    def update_animation(self, dt):
+        # Zufälligen Neigungswinkel generieren (-45° bis +45°)
+        angle = random.uniform(-45, 45)
+        self.angle_label.text = f'Heel: {angle:+.1f}°'
+        self.angle_pitch_label.text = f'Trim: {angle:+.1f}°'
         
+        # Neigungsanzeige aktualisieren
+        self.inclinometer.update_angle(angle) 
+
     def update_anzeige_titel(self):
         """Aktualisiert alle Anzeige-Titel"""
         titel_mapping = [
