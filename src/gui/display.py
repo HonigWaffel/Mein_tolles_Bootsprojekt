@@ -140,6 +140,87 @@ class AnzeigeKonfiguration:
 anzeige_config = AnzeigeKonfiguration()
 
 # =============================================================================
+# POPUP CLASSES
+# =============================================================================
+
+class HelligkeitPopup(Popup):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.title = 'Helligkeit einstellen'
+        self.size_hint = (0.6, 0.4)
+        self.auto_dismiss = False
+        
+        content = BoxLayout(orientation='vertical', spacing=10, padding=10)
+        
+        # Helligkeitswert Anzeige
+        self.helligkeit_label = Label(
+            text='Helligkeit: 100%',
+            font_size=24,
+            size_hint=(1, 0.3)
+        )
+        content.add_widget(self.helligkeit_label)
+        
+        # Schiebebalken für Helligkeit
+        self.helligkeit_slider = Slider(
+            min=0,
+            max=100,
+            value=100,
+            step=1,
+            size_hint=(1, 0.3)
+        )
+        
+        self.helligkeit_slider.bind(value=self.update_helligkeit_label)
+        content.add_widget(self.helligkeit_slider)
+        
+        # Button-Layout
+        button_layout = BoxLayout(orientation='horizontal', spacing=10, size_hint=(1, 0.3))
+        
+        # Übernehmen-Button
+        self.uebernehmen_btn = Button(
+            text='Übernehmen',
+            background_color='#33cccc'
+        )
+        self.uebernehmen_btn.bind(on_press=self.uebernehmen_helligkeit)
+        button_layout.add_widget(self.uebernehmen_btn)
+        
+        # Abbrechen-Button
+        self.abbrechen_btn = Button(
+            text='Abbrechen',
+            background_color='#cccccc'
+        )
+        self.abbrechen_btn.bind(on_press=self.dismiss)
+        button_layout.add_widget(self.abbrechen_btn)
+        
+        content.add_widget(button_layout)
+        self.content = content
+        
+    def update_helligkeit_label(self, instance, value):
+        """Aktualisiert die Helligkeits-Anzeige"""
+        self.helligkeit_label.text = f'Helligkeit: {int(value)}%'
+    
+    def uebernehmen_helligkeit(self, instance):
+        """Setzt die Helligkeit des HDMI-Displays"""
+        helligkeit = int(self.helligkeit_slider.value)
+        try:
+            # Befehl zur Helligkeitseinstellung für HDMI-Display
+            subprocess.run(['echo', f'{helligkeit}', '>', '/sys/class/backlight/*/brightness'], shell=True)
+            self.dismiss()
+        except subprocess.CalledProcessError as e:
+            fehler_popup = Popup(
+                title='Fehler',
+                content=Label(text=f'Fehler beim Einstellen der Helligkeit:\n{str(e)}'),
+                size_hint=(0.6, 0.3)
+            )
+            fehler_popup.open()
+        except Exception as e:
+            fehler_popup = Popup(
+                title='Fehler',
+                content=Label(text=f'Unerwarteter Fehler:\n{str(e)}'),
+                size_hint=(0.6, 0.3)
+            )
+            fehler_popup.open()
+
+# =============================================================================
 # VIEW CLASSES
 # =============================================================================
 
@@ -357,7 +438,7 @@ class MenuView(BaseView):
             self.dropdown = None
 
         if option_id == 'Helligkeit':
-            self.open_settings()
+            self.open_helligkeit()
         elif option_id == 'Anzeige Konfiguration':
             self.open_config()
         elif option_id == 'Bootsanimation':
@@ -376,8 +457,10 @@ class MenuView(BaseView):
     def Night_behavior(self, *args):
         self.app.screen_manager.current = 'nightview'
 
-    def open_settings(self):
-        self.app.screen_manager.current = 'nightview'
+    def open_helligkeit(self):
+        """Öffnet das Helligkeits-Popup"""
+        helligkeit_popup = HelligkeitPopup()
+        helligkeit_popup.open()
 
     def open_config(self):
         self.app.screen_manager.current = 'configview'
@@ -728,4 +811,4 @@ class Schiffsmonitor(App):
             self.screen_manager.add_widget(screen)
         
         return self.screen_manager
-        #Test
+        
