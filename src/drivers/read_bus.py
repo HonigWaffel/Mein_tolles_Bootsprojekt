@@ -30,17 +30,6 @@ class CANReader:
             if msg is not None:
                 self._handle_message(msg)
 
-
-
-    """
-        bus = can.interface.Bus(channel=self.channel, bustype='socketcan')
-        while self.running:
-            msg = bus.recv()
-            if msg is not None:
-                self._handle_message(msg)
-            time.sleep(0.01)
-    """
-
     def _handle_message(self, msg):
         # PGN aus der CAN-ID extrahieren
         pgn = (msg.arbitration_id >> 8) & 0x1FFFF

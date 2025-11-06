@@ -53,12 +53,11 @@ class DataParser:
             depth_raw   = int.from_bytes(data[1:3], byteorder='little', signed=False)
             self.depth  = round(depth_raw / 100.0, 2)
 
-        elif pgn == 130312:  # Water temperature
+        elif pgn == 130316:  # Water temperature
             temp_raw    = int.from_bytes(data[1:3], byteorder='little', signed=False)
             temp_kelvin = temp_raw / 100.0
             temp_celsius    = temp_kelvin - 273.15
             self.watertemp  = round(temp_celsius, 2)
-
 
         elif pgn == 127257:  # Attitude (Pitch and Roll)
             pitch_raw   = int.from_bytes(data[2:4], byteorder='little', signed=True)
@@ -68,6 +67,10 @@ class DataParser:
             self.pitch  = round(pitch_raw * 0.0001 * 57.2958, 2)  # rad → deg 
             self.roll   = round(roll_raw  * 0.0001 * 57.2958, 2)  # rad → deg
 
+        elif pgn == 128275:  # Logge / zurückgelegte Distanz
+            logge_raw   = int.from_bytes(data[0:4], byteorder='little', signed=False)
+            logge_m     = logge_raw / 100.0  # Wenn es in cm oder 1/100 m kommt, ggf. anpassen
+            self.log    = round(logge_m * 0.000539957, 2)  # m → nautische Meilen
 
         else:
             # Unbekannter PGN → ignorieren
