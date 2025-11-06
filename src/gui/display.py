@@ -152,32 +152,30 @@ class HelligkeitPopup(Popup):
         self.size_hint = (0.6, 0.4)
         self.auto_dismiss = False
         
+        app = App.get_running_app()
+        self.aktuelle_helligkeit = getattr(app, 'aktuelle_helligkeit', 100)
+        
         content = BoxLayout(orientation='vertical', spacing=10, padding=10)
         
-        # Helligkeitswert Anzeige
         self.helligkeit_label = Label(
-            text='Helligkeit: 100%',
+            text=f'Helligkeit: {int(self.aktuelle_helligkeit)}%',
             font_size=24,
             size_hint=(1, 0.3)
         )
         content.add_widget(self.helligkeit_label)
         
-        # Schiebebalken für Helligkeit
         self.helligkeit_slider = Slider(
             min=0,
             max=100,
-            value=100,
+            value=self.aktuelle_helligkeit,
             step=1,
             size_hint=(1, 0.3)
         )
-        
         self.helligkeit_slider.bind(value=self.update_helligkeit_label)
         content.add_widget(self.helligkeit_slider)
         
-        # Button-Layout
         button_layout = BoxLayout(orientation='horizontal', spacing=10, size_hint=(1, 0.3))
         
-        # Übernehmen-Button
         self.uebernehmen_btn = Button(
             text='Übernehmen',
             background_color='#33cccc'
@@ -185,7 +183,6 @@ class HelligkeitPopup(Popup):
         self.uebernehmen_btn.bind(on_press=self.uebernehmen_helligkeit)
         button_layout.add_widget(self.uebernehmen_btn)
         
-        # Abbrechen-Button
         self.abbrechen_btn = Button(
             text='Abbrechen',
             background_color='#cccccc'
@@ -197,57 +194,75 @@ class HelligkeitPopup(Popup):
         self.content = content
         
     def update_helligkeit_label(self, instance, value):
-        """Aktualisiert die Helligkeits-Anzeige"""
         self.helligkeit_label.text = f'Helligkeit: {int(value)}%'
     
     def uebernehmen_helligkeit(self, instance):
-        """Setzt die Helligkeit über Gamma-Korrektur mit Output"""
         helligkeit = int(self.helligkeit_slider.value)
-        try:
-            # Gamma-Wert berechnen (0.1 - 1.0)
-            gamma_value = max(0.1, helligkeit / 100.0)
-            
-            # Zuerst den aktuellen Display-Output ermitteln
-            try:
-                result = subprocess.run(['xrandr', '--query'], capture_output=True, text=True, check=True)
-                displays = result.stdout.split('\n')
-                
-                # Aktiven Display finden
-                active_display = None
-                for line in displays:
-                    if ' connected' in line and ('HDMI' in line or 'XWAYLAND' in line):
-                        parts = line.split()
-                        active_display = parts[0]
-                        break
-                
-                if active_display:
-                    # Gamma mit Output setzen
-                    subprocess.run([
-                        'xrandr',
-                        '--output', active_display,
-                        '--gamma', f'{gamma_value}:{gamma_value}:{gamma_value}'
-                    ], check=True)
-                    
-                    # Helligkeit global speichern
-                    app = App.get_running_app()
-                    app.aktuelle_helligkeit = helligkeit
-                    app.aktiver_display = active_display  # Display auch speichern
-                    
-                    self.dismiss()
-                else:
-                    raise Exception("Kein aktiver Display gefunden")
-                    
-            except Exception as e:
-                raise Exception(f"Display ermitteln fehlgeschlagen: {str(e)}")
-            
-            
-        except Exception as e2:
-            fehler_popup = Popup(
-                title='Fehler',
-                content=Label(text=f'Keine Helligkeitssteuerung möglich:\n{str(e)}\n\nDDC/CI und xrandr Gamma failed.'),
-                size_hint=(0.7, 0.4)
+        # Helligkeit in der Haupt-App setzen
+        app = App.get_running_app()
+        if hasattr(app, 'set_software_helligkeit'):
+            app.set_software_helligkeit(helligkeit)
+        
+        app.aktuelle_helligkeit = helligkeit
+        self.dismiss()
+
+
+class BrightnessApp(App):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.aktuelle_helligkeit = 100
+        self.original_colors = {}
+    
+    def set_software_helligkeit(self, helligkeit):
+        """Passt die Helligkeit aller Widgets softwarebasiert an"""
+        brightness_factor = helligkeit / 100.0
+        
+        # Haupt-Hintergrund anpassen
+        self.apply_brightness_to_window(brightness_factor)
+        # Alle root-Widgets durchlaufen und Farben anpassen
+        if self.root:
+            self.adjust_widget_brightness(self.root, brightness_factor)
+    
+    def apply_brightness_to_window(self, brightness_factor):
+        """Passt den Fensterhintergrund an"""
+        Window.clearcolor = (
+            Window.clearcolor[0] * brightness_factor,
+            Window.clearcolor[1] * brightness_factor, 
+            Window.clearcolor[2] * brightness_factor,
+            Window.clearcolor[3]  # Alpha unverändert
+        )
+    
+    def adjust_widget_brightness(self, widget, brightness_factor):
+        """Passt die Farben eines Widgets und seiner Kinder an"""
+        # Hintergrundfarbe anpassen falls vorhanden
+        if hasattr(widget, 'background_color'):
+            original_color = self.original_colors.get(widget, widget.background_color)
+            widget.background_color = (
+                original_color[0] * brightness_factor,
+                original_color[1] * brightness_factor,
+                original_color[2] * brightness_factor,
+                original_color[3]
             )
-            fehler_popup.open()
+            self.original_colors[widget] = original_color
+        # Textfarbe anpassen für Label/Button
+        if hasattr(widget, 'color'):
+            original_color = self.original_colors.get(f"{widget}_color", widget.color)
+            widget.color = (
+                original_color[0] * brightness_factor,
+                original_color[1] * brightness_factor, 
+                original_color[2] * brightness_factor,
+                original_color[3]
+            )
+            self.original_colors[f"{widget}_color"] = original_color
+        
+        # Rekursiv für Kinder
+        if hasattr(widget, 'children'):
+            for child in widget.children:
+                self.adjust_widget_brightness(child, brightness_factor)
+
+            
+            
+
 
 # =============================================================================
 # VIEW CLASSES
