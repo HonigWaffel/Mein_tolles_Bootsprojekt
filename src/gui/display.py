@@ -201,33 +201,51 @@ class HelligkeitPopup(Popup):
         self.helligkeit_label.text = f'Helligkeit: {int(value)}%'
     
     def uebernehmen_helligkeit(self, instance):
-        """Setzt die Helligkeit des HDMI-Displays über xrandr"""
+        """Setzt die Helligkeit über Gamma-Korrektur mit Output"""
         helligkeit = int(self.helligkeit_slider.value)
         try:
-            # Helligkeit in den Bereich 0.1 - 1.0 umrechnen (für xrandr)
-            brightness_value = helligkeit / 100.0
+            # Gamma-Wert berechnen (0.1 - 1.0)
+            gamma_value = max(0.1, helligkeit / 100.0)
             
-            # xrandr Befehl ausführen
-            subprocess.run([
-                'xrandr', 
-                '--output', 'XWAYLAND0',  # oder was Ihr xrandr Output ist
-                '--brightness', str(brightness_value)
-            ], check=True)
+            # Zuerst den aktuellen Display-Output ermitteln
+            try:
+                result = subprocess.run(['xrandr', '--query'], capture_output=True, text=True, check=True)
+                displays = result.stdout.split('\n')
+                
+                # Aktiven Display finden
+                active_display = None
+                for line in displays:
+                    if ' connected' in line and ('HDMI' in line or 'XWAYLAND' in line):
+                        parts = line.split()
+                        active_display = parts[0]
+                        break
+                
+                if active_display:
+                    # Gamma mit Output setzen
+                    subprocess.run([
+                        'xrandr',
+                        '--output', active_display,
+                        '--gamma', f'{gamma_value}:{gamma_value}:{gamma_value}'
+                    ], check=True)
+                    
+                    # Helligkeit global speichern
+                    app = App.get_running_app()
+                    app.aktuelle_helligkeit = helligkeit
+                    app.aktiver_display = active_display  # Display auch speichern
+                    
+                    self.dismiss()
+                else:
+                    raise Exception("Kein aktiver Display gefunden")
+                    
+            except Exception as e:
+                raise Exception(f"Display ermitteln fehlgeschlagen: {str(e)}")
             
-            self.dismiss()
             
-        except Exception as e:
+        except Exception as e2:
             fehler_popup = Popup(
                 title='Fehler',
-                content=Label(text=f'Fehler beim Einstellen der Helligkeit:\n{str(e)}\n\nMöglicherweise ist xrandr nicht installiert oder der Display-Name falsch.'),
+                content=Label(text=f'Keine Helligkeitssteuerung möglich:\n{str(e)}\n\nDDC/CI und xrandr Gamma failed.'),
                 size_hint=(0.7, 0.4)
-            )
-            fehler_popup.open()
-        except Exception as e:
-            fehler_popup = Popup(
-                title='Fehler',
-                content=Label(text=f'Unerwarteter Fehler:\n{str(e)}'),
-                size_hint=(0.6, 0.3)
             )
             fehler_popup.open()
 
