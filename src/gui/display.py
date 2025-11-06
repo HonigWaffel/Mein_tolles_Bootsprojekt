@@ -473,11 +473,11 @@ class AnimationView(BaseView):
 
         # Anzeige des Neigungswinkels - DIREKT ZUM CONTAINER HINZUFÜGEN
         self.angle_label = Label(text='Heel: 0.0°', font_size=30, color="#000000",
-                                size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.40})
+                                size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.42})
         self.inclinometer_container.add_widget(self.angle_label)
         
         self.angle_pitch_label = Label(text='Trim: 0.0°', font_size=30, color="#000000",
-                                      size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.30})
+                                      size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.35})
         self.inclinometer_container.add_widget(self.angle_pitch_label)
 
         # Exit Button
@@ -492,7 +492,7 @@ class AnimationView(BaseView):
         # Label für 0° - oben in der Mitte
         self.label_0 = Label(text='0°', font_size=28, color=(0, 0, 0, 1),
                            size_hint=(None, None), size=(40, 40),
-                           pos_hint={'center_x': 0.507, 'top': 0.80})
+                           pos_hint={'center_x': 0.505, 'top': 0.80})
         self.add_widget(self.label_0)
         
         # Label für 30° - rechts oben
