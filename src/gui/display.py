@@ -45,7 +45,7 @@ class GetData:
         values = {
             'tiefe': lambda: f"{tiefe:.2f} m",
             'speed': lambda: f"{speed:.2f} kn",
-            'wasser_temp': lambda: f"{wasser_temp:.2f}°C",
+            'wasser_temp': lambda: f"{wasser_temp:.1f}°C",
             'log': lambda: f"{log:.2f} nm",
             'wind': lambda: f"{wind:.2f} kn",
             'leer': lambda: ''

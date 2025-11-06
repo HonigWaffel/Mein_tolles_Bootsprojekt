@@ -1,6 +1,7 @@
 import threading
 import time
 import random
+from collections import deque
 from services import config  # Konfiguration importieren
 from drivers import read_bus
 
@@ -9,10 +10,15 @@ class DataParser:
         self.use_dummy = config.USE_DUMMY_DATA
 
         # Aktuelle Werte
-        self.speed = 0.0
-        self.depth = 0.0
-        self.wind  = 0.0
-        self.log   = 0.0
+        self.speed      = 0.0
+        self.depth      = 0.0
+        self.wind       = 0.0
+        self.log        = 0.0
+        self.watertemp  = 0.0   # <-- hinzugefügt
+        self.trip       = 0.0
+
+        # Puffer für geglättete Temperatur (rolling average)
+        self.tempbuffer = deque(maxlen=5)
 
         self.running = False
         self.update_interval = config.UPDATE_INTERVAL_MS / 1000  # ms → sek
@@ -33,7 +39,6 @@ class DataParser:
                 self._update_dummy()
             time.sleep(self.update_interval)
 
-
     def _update_dummy(self):
         """Erzeuge Zufallswerte für Test"""
         self.speed = round(random.uniform(0, 25), 2)   # 0-25 kn
@@ -49,29 +54,41 @@ class DataParser:
             self.speed  = round(speed_mps * 1.94384, 2)  # → knots
 
         elif pgn == 128267:  # Depth
-            # Bytes 1-2 enthalten Depth in cm
             depth_raw   = int.from_bytes(data[1:3], byteorder='little', signed=False)
             self.depth  = round(depth_raw / 100.0, 2)
 
-        elif pgn == 130316:  # Water temperature
-            temp_raw    = int.from_bytes(data[1:3], byteorder='little', signed=False)
-            temp_kelvin = temp_raw / 100.0
-            temp_celsius    = temp_kelvin - 273.15
-            self.watertemp  = round(temp_celsius, 2)
+        elif pgn == 130316:  # Water temperature (Hersteller-proprietär)
+            byte3 = data[3]
+            byte4 = data[4]
+
+            # 16-Bit Rohwert (Little Endian)
+            raw16 = byte4 * 256 + byte3
+
+            # Endgültige Formel (aus gemessenen Daten ermittelt):
+            # T(°C) = 0.001008 * raw16 - 11.21
+            temp_celsius = 0.001008 * raw16 - 11.21
+
+            # Rolling-Average (Glättung)
+            self.tempbuffer.append(temp_celsius)
+            averaged = sum(self.tempbuffer) / len(self.tempbuffer)
+
+            self.watertemp = round(averaged, 1)
 
         elif pgn == 127257:  # Attitude (Pitch and Roll)
             pitch_raw   = int.from_bytes(data[2:4], byteorder='little', signed=True)
             roll_raw    = int.from_bytes(data[4:6], byteorder='little', signed=True)
-            # 0.0001 für die skalierung (über CAN nur int) 
-            # # 180/pi = 57,2957795
             self.pitch  = round(pitch_raw * 0.0001 * 57.2958, 2)  # rad → deg 
             self.roll   = round(roll_raw  * 0.0001 * 57.2958, 2)  # rad → deg
 
         elif pgn == 128275:  # Logge / zurückgelegte Distanz
-            logge_raw   = int.from_bytes(data[0:4], byteorder='little', signed=False)
-            logge_m     = logge_raw / 100.0  # Wenn es in cm oder 1/100 m kommt, ggf. anpassen
-            self.log    = round(logge_m * 0.000539957, 2)  # m → nautische Meilen
+            log_raw  = int.from_bytes(data[0:4], byteorder='little', signed=False)
+            trip_raw = int.from_bytes(data[4:8], byteorder='little', signed=False)
+
+            log_m  = log_raw / 10.0     # total distance in meters
+            trip_m = trip_raw / 10.0    # trip distance in meters
+            # Meter → Nautische Meilen
+            self.log  = round(log_m * 0.000539957, 2)
+            self.trip = round(trip_m * 0.000539957, 2)
 
         else:
-            # Unbekannter PGN → ignorieren
-            pass
+            pass  # Unbekannter PGN → ignorieren
