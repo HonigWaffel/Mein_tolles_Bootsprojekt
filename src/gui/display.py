@@ -598,7 +598,9 @@ class ConfigView(BaseView):
 
         # Haupt-Button
         main_button = Button(text='Auswählen', size_hint=(1, 0.01), background_color='#33cccc')
-        main_button.bind(on_release=dropdown.open)
+        
+        main_button.bind(on_release=lambda btn: dropdown.open(btn))
+        #main_button.bind(on_release=dropdown.open)
         container.add_widget(main_button)
 
         # Anzeige
