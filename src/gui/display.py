@@ -406,9 +406,10 @@ class MenuView(BaseView):
         self._setup_ui()
         self.aktuelle_helligkeit = 100
         self.brightness_overlay = None
-        self.brightness_overlay = BrightnessOverlay()
+        
 
     def _setup_ui(self):
+        self.brightness_overlay = BrightnessOverlay()
         # Menü-Überschrift
         self.create_label('MENÜ', 40, "#000000", (1, 0.1), {'top': 1})
 
