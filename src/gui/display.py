@@ -417,6 +417,7 @@ class MenuView(BaseView):
         if self.dropdown is not None: 
             return
         self.dropdown = DropDown(auto_dismiss = True)
+        self.dropdown.bind(on_dismiss=self._dropdown_closed)
         options = [
             ('Anzeige Konfiguration', 'Anzeige Konfiguration'),
             ('Bootsanimation', 'Bootsanimation'),
@@ -437,6 +438,10 @@ class MenuView(BaseView):
 
         self.dropdown.open(instance)
 
+    def _dropdown_closed(self, instance):
+        # Dropdown ist geschlossen (egal wie)
+        self.dropdown = None
+        
     def dropdown_select(self, option_id):
         if self.dropdown: 
             self.dropdown.dismiss()
