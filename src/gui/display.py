@@ -210,7 +210,7 @@ class HelligkeitPopup(Popup):
             # xrandr Befehl ausführen
             subprocess.run([
                 'xrandr', 
-                '--output', 'HDMI-1',  # oder was Ihr xrandr Output ist
+                '--output', 'XWAYLAND0',  # oder was Ihr xrandr Output ist
                 '--brightness', str(brightness_value)
             ], check=True)
             
