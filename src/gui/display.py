@@ -201,41 +201,26 @@ class HelligkeitPopup(Popup):
         self.helligkeit_label.text = f'Helligkeit: {int(value)}%'
     
     def uebernehmen_helligkeit(self, instance):
-        """Setzt die Helligkeit des HDMI-Displays"""
+        """Setzt die Helligkeit des HDMI-Displays über xrandr"""
         helligkeit = int(self.helligkeit_slider.value)
         try:
-            # Befehl zur Helligkeitseinstellung für HDMI-Display
-            #subprocess.run(['echo', f'{helligkeit}', '>', '/sys/class/backlight/*/brightness'], shell=True)
-            backlight_dirs = glob.glob('/sys/class/backlight/*')
+            # Helligkeit in den Bereich 0.1 - 1.0 umrechnen (für xrandr)
+            brightness_value = helligkeit / 100.0
             
-            if not backlight_dirs:
-                raise Exception("Kein Backlight-Device gefunden")
-            # Nehme das erste gefundene Backlight-Verzeichnis (normalerweise '10-0045' für official display oder 'rpi_backlight')
-            backlight_dir = backlight_dirs[0]
-            brightness_file = os.path.join(backlight_dir, 'brightness')
-            max_brightness_file = os.path.join(backlight_dir, 'max_brightness')
+            # xrandr Befehl ausführen
+            subprocess.run([
+                'xrandr', 
+                '--output', 'HDMI-1',  # oder was Ihr xrandr Output ist
+                '--brightness', str(brightness_value)
+            ], check=True)
             
-            # Maximalen Wert lesen um den Prozentsatz umzurechnen
-            if os.path.exists(max_brightness_file):
-                with open(max_brightness_file, 'r') as f:
-                    max_brightness = int(f.read().strip())
-            else:
-                # Fallback, falls max_brightness nicht existiert
-                max_brightness = 255
-            
-            # Helligkeitswert berechnen
-            brightness_value = int((helligkeit / 100) * max_brightness)
-
-            # Brightness setzen (benötigt root-Rechte)
-            with open(brightness_file, 'w') as f:
-                f.write(str(brightness_value))
-
             self.dismiss()
-        except subprocess.CalledProcessError as e:
+            
+        except Exception as e:
             fehler_popup = Popup(
                 title='Fehler',
-                content=Label(text=f'Fehler beim Einstellen der Helligkeit:\n{str(e)}'),
-                size_hint=(0.6, 0.3)
+                content=Label(text=f'Fehler beim Einstellen der Helligkeit:\n{str(e)}\n\nMöglicherweise ist xrandr nicht installiert oder der Display-Name falsch.'),
+                size_hint=(0.7, 0.4)
             )
             fehler_popup.open()
         except Exception as e:
