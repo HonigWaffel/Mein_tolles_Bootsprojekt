@@ -145,32 +145,59 @@ anzeige_config = AnzeigeKonfiguration()
 # POPUP CLASSES
 # =============================================================================
 
-class HelligkeitPopup(Popup):
+class BrightnessOverlay(Widget):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+        self.brightness_level = 100
+        self.update_canvas()
+        
+    def update_canvas(self):
+        self.canvas.clear()
+        with self.canvas:
+            # Opazität berechnen: 100% = transparent, 0% = komplett schwarz
+            opacity = 1.0 - (self.brightness_level / 100.0)
+            Color(0, 0, 0, opacity)
+            Rectangle(pos=self.pos, size=self.size)
+    
+    def set_brightness(self, level):
+        self.brightness_level = max(10, min(100, level))  # Begrenzen auf 10-100%
+        self.update_canvas()
+    
+    def on_size(self, instance, value):
+        self.update_canvas()
+    
+    def on_pos(self, instance, value):
+        self.update_canvas()
+
+
+class HelligkeitPopup(Popup):
+    def __init__(self, main_app, **kwargs):
+        super().__init__(**kwargs)
+        self.main_app = main_app  # Referenz auf Ihre Haupt-App
         self.title = 'Helligkeit einstellen'
         self.size_hint = (0.6, 0.4)
         self.auto_dismiss = False
         
-        app = App.get_running_app()
-        self.aktuelle_helligkeit = getattr(app, 'aktuelle_helligkeit', 100)
-        
         content = BoxLayout(orientation='vertical', spacing=10, padding=10)
         
+        # Aktuelle Helligkeit aus der Main-App holen
+        current_brightness = getattr(main_app, 'aktuelle_helligkeit', 100)
+        
         self.helligkeit_label = Label(
-            text=f'Helligkeit: {int(self.aktuelle_helligkeit)}%',
+            text=f'Helligkeit: {int(current_brightness)}%',
             font_size=24,
             size_hint=(1, 0.3)
         )
         content.add_widget(self.helligkeit_label)
         
         self.helligkeit_slider = Slider(
-            min=0,
+            min=10,  # Mindestens 10% damit man noch was sieht
             max=100,
-            value=self.aktuelle_helligkeit,
+            value=current_brightness,
             step=1,
             size_hint=(1, 0.3)
         )
+        
         self.helligkeit_slider.bind(value=self.update_helligkeit_label)
         content.add_widget(self.helligkeit_slider)
         
@@ -178,14 +205,14 @@ class HelligkeitPopup(Popup):
         
         self.uebernehmen_btn = Button(
             text='Übernehmen',
-            background_color='#33cccc'
+            background_color=(0.2, 0.8, 0.8, 1)
         )
         self.uebernehmen_btn.bind(on_press=self.uebernehmen_helligkeit)
         button_layout.add_widget(self.uebernehmen_btn)
         
         self.abbrechen_btn = Button(
             text='Abbrechen',
-            background_color='#cccccc'
+            background_color=(0.8, 0.8, 0.8, 1)
         )
         self.abbrechen_btn.bind(on_press=self.dismiss)
         button_layout.add_widget(self.abbrechen_btn)
@@ -195,71 +222,22 @@ class HelligkeitPopup(Popup):
         
     def update_helligkeit_label(self, instance, value):
         self.helligkeit_label.text = f'Helligkeit: {int(value)}%'
+        # Sofortige Vorschau
+        if hasattr(self.main_app, 'set_brightness'):
+            self.main_app.set_brightness(int(value))
     
     def uebernehmen_helligkeit(self, instance):
         helligkeit = int(self.helligkeit_slider.value)
-        # Helligkeit in der Haupt-App setzen
-        app = App.get_running_app()
-        if hasattr(app, 'set_software_helligkeit'):
-            app.set_software_helligkeit(helligkeit)
-        
-        app.aktuelle_helligkeit = helligkeit
+        # Endgültig setzen
+        if hasattr(self.main_app, 'set_brightness'):
+            self.main_app.set_brightness(helligkeit)
         self.dismiss()
-
-
-class BrightnessApp(App):
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self.aktuelle_helligkeit = 100
-        self.original_colors = {}
     
-    def set_software_helligkeit(self, helligkeit):
-        """Passt die Helligkeit aller Widgets softwarebasiert an"""
-        brightness_factor = helligkeit / 100.0
-        
-        # Haupt-Hintergrund anpassen
-        self.apply_brightness_to_window(brightness_factor)
-        # Alle root-Widgets durchlaufen und Farben anpassen
-        if self.root:
-            self.adjust_widget_brightness(self.root, brightness_factor)
-    
-    def apply_brightness_to_window(self, brightness_factor):
-        """Passt den Fensterhintergrund an"""
-        Window.clearcolor = (
-            Window.clearcolor[0] * brightness_factor,
-            Window.clearcolor[1] * brightness_factor, 
-            Window.clearcolor[2] * brightness_factor,
-            Window.clearcolor[3]  # Alpha unverändert
-        )
-    
-    def adjust_widget_brightness(self, widget, brightness_factor):
-        """Passt die Farben eines Widgets und seiner Kinder an"""
-        # Hintergrundfarbe anpassen falls vorhanden
-        if hasattr(widget, 'background_color'):
-            original_color = self.original_colors.get(widget, widget.background_color)
-            widget.background_color = (
-                original_color[0] * brightness_factor,
-                original_color[1] * brightness_factor,
-                original_color[2] * brightness_factor,
-                original_color[3]
-            )
-            self.original_colors[widget] = original_color
-        # Textfarbe anpassen für Label/Button
-        if hasattr(widget, 'color'):
-            original_color = self.original_colors.get(f"{widget}_color", widget.color)
-            widget.color = (
-                original_color[0] * brightness_factor,
-                original_color[1] * brightness_factor, 
-                original_color[2] * brightness_factor,
-                original_color[3]
-            )
-            self.original_colors[f"{widget}_color"] = original_color
-        
-        # Rekursiv für Kinder
-        if hasattr(widget, 'children'):
-            for child in widget.children:
-                self.adjust_widget_brightness(child, brightness_factor)
-
+    def on_open(self):
+        """Stellt sicher dass der Slider den aktuellen Wert hat"""
+        current_brightness = getattr(self.main_app, 'aktuelle_helligkeit', 100)
+        self.helligkeit_slider.value = current_brightness
+        self.helligkeit_label.text = f'Helligkeit: {int(current_brightness)}%'
             
             
 
@@ -426,7 +404,10 @@ class MenuView(BaseView):
         self.app = app
         self.dropdown = None
         self._setup_ui()
-    
+        self.aktuelle_helligkeit = 100
+        self.brightness_overlay = None
+        self.brightness_overlay = BrightnessOverlay()
+
     def _setup_ui(self):
         # Menü-Überschrift
         self.create_label('MENÜ', 40, "#000000", (1, 0.1), {'top': 1})
@@ -505,6 +486,12 @@ class MenuView(BaseView):
         """Öffnet das Helligkeits-Popup"""
         helligkeit_popup = HelligkeitPopup()
         helligkeit_popup.open()
+
+    def set_brightness(self, level):
+        """Setzt die Helligkeit (softwarebasiert)"""
+        self.aktuelle_helligkeit = level
+        if self.brightness_overlay:
+            self.brightness_overlay.set_brightness(level)
 
     def open_config(self):
         self.app.screen_manager.current = 'configview'
