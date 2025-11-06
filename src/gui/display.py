@@ -40,6 +40,8 @@ class GetData:
         wasser_temp = safe_float(getattr(myself.app.parser, 'watertemp', 0.0))
         log = safe_float(getattr(myself.app.parser, 'log', 0.0))
         wind = safe_float(getattr(myself.app.parser, 'wind', 0.0))
+        pitch = safe_float(getattr(myself.app.parser, 'pitch', 0.0))
+        roll = safe_float(getattr(myself.app.parser, 'roll', 0.0 ))
 
         values = {
             'tiefe': lambda: f"{tiefe:.2f} m",
@@ -47,6 +49,8 @@ class GetData:
             'wasser_temp': lambda: f"{wasser_temp:.2f}°C",
             'log': lambda: f"{log:.2f} nm",
             'wind': lambda: f"{wind:.2f} kn",
+            'pitch': lambda: f"{pitch:.2f} °",
+            'roll': lambda: f"{roll:.2f} °",
             'leer': lambda: ''
         }
         return values.get(display_type, lambda: '')()
@@ -507,10 +511,33 @@ class AnimationView(BaseView):
         self.app.screen_manager.current = 'menuview'
 
     def update_animation(self, dt):
+        # Hole die aktuellen Winkel vom Parser
+        try:
+            # Verwende die safe_float Funktion für robuste Typkonvertierung
+            heel_angle = safe_float(getattr(self.app.parser, 'roll', 0.0))
+            pitch_angle = safe_float(getattr(self.app.parser, 'pitch', 0.0))
+            
+            # Aktualisiere die Text-Labels mit den echten Parser-Daten
+            self.angle_label.text = f'Heel: {heel_angle:+.2f}°'
+            self.angle_pitch_label.text = f'Trim: {pitch_angle:+.2f}°'
+            
+            # Aktualisiere die Neigungsanzeige mit dem Roll-Winkel (Heel)
+            self.inclinometer.update_angle(heel_angle)
+            
+        except Exception as e:
+            # Fallback bei Fehler - verwende Standardwerte
+            print(f"Fehler beim Abrufen der Neigungsdaten: {e}")
+            heel_angle = 0.0
+            pitch_angle = 0.0
+            self.angle_label.text = f'Heel: {heel_angle:+.1f}°'
+            self.angle_pitch_label.text = f'Trim: {pitch_angle:+.1f}°'
+            self.inclinometer.update_angle(heel_angle)
+        
+        
         # Zufälligen Neigungswinkel generieren (-45° bis +45°)
-        angle = random.uniform(-45, 45)
-        self.angle_label.text = f'Heel: {angle:+.1f}°'
-        self.angle_pitch_label.text = f'Trim: {angle:+.1f}°'
+        #angle = random.uniform(-45, 45)
+        #self.angle_label.text = f'Heel: {angle:+.1f}°'
+        #self.angle_pitch_label.text = f'Trim: {angle:+.1f}°'
         
         # Neigungsanzeige aktualisieren
         self.inclinometer.update_angle(angle)
