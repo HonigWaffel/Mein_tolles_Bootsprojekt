@@ -421,8 +421,8 @@ class MenuView(BaseView):
             ('Anzeige Konfiguration', 'Anzeige Konfiguration'),
             ('Bootsanimation', 'Bootsanimation'),
             ('Helligkeit', 'Helligkeit'),
-            ('Geräte', 'Geräte'),
-            ('Systeminfo', 'info')
+            ('Neustart', 'Neustart'),
+            ('Herunterfahren', 'Herunterfahren')
         ]
         for text, option_id in options:
             btn = Button(
@@ -448,8 +448,10 @@ class MenuView(BaseView):
             self.open_config()
         elif option_id == 'Bootsanimation':
             self.open_animation()
-        elif option_id == 'info':
-            self.show_info()
+        elif option_id == 'Neustart':
+            self.open_reboot()
+        elif option_id == 'Herunterfahren':
+            self.open_shutdown()
 
 
     def _update_rect(self, instance, value):
@@ -467,11 +469,41 @@ class MenuView(BaseView):
         helligkeit_popup = HelligkeitPopup()
         helligkeit_popup.open()
 
-    def set_brightness(self, level):
-        """Setzt die Helligkeit (softwarebasiert)"""
-        self.aktuelle_helligkeit = level
-        if self.brightness_overlay:
-            self.brightness_overlay.set_brightness(level)
+    def open_reboot(self):
+        self._show_popup("Neustart", "Wirklich neu starten?", self._execute_reboot)
+
+    def open_shutdown(self):
+        self._show_popup("Herunterfahren", "Wirklich herunterfahren?", self._execute_shutdown)
+
+    def _show_popup(self, title, message, callback):
+        content = BoxLayout(orientation='vertical', spacing=10)
+        
+        btn_layout = BoxLayout(orientation='horizontal', spacing=10, size_hint=(1, 0.4))
+        
+        cancel_btn = Button(text='Abbrechen')
+        confirm_btn = Button(text='Bestätigen')
+        
+        popup = Popup(
+            title=title,
+            content=content,
+            size_hint=(0.6, 0.4)
+        )
+        
+        content.add_widget(Label(text=message))
+        btn_layout.add_widget(cancel_btn)
+        btn_layout.add_widget(confirm_btn)
+        content.add_widget(btn_layout)
+        
+        cancel_btn.bind(on_press=popup.dismiss)
+        confirm_btn.bind(on_press=callback)
+        
+        popup.open()
+
+    def _execute_shutdown(self, instance):
+        subprocess.run(["sudo", "shutdown", "-h", "now"])
+    
+    def _execute_reboot(self, instance):
+        subprocess.run(["sudo", "shutdown", "-r", "now"])
 
     def open_config(self):
         self.app.screen_manager.current = 'configview'
@@ -479,8 +511,7 @@ class MenuView(BaseView):
     def open_animation(self):
         self.app.screen_manager.current = 'nightview'
  
-    def show_info(self):
-        self.app.screen_manager.current = 'nightview'
+
         
 ######################################################
 class ConfigView(BaseView):
