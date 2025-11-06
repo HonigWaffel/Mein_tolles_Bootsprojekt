@@ -16,8 +16,7 @@ import math
 import subprocess
 from kivy.uix.popup import Popup
 from kivy.uix.slider import Slider
-import os
-import glob
+import random
 
 # =============================================================================
 # HELPER CLASSES
@@ -142,6 +141,224 @@ class AnzeigeKonfiguration:
 anzeige_config = AnzeigeKonfiguration()
 
 # =============================================================================
+# BOOT INCLINOMETER
+# =============================================================================
+
+class BoatInclinometer(FloatLayout):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.angle = 0  # Neigungswinkel in Grad
+        self.bind(pos=self._update_canvas, size=self._update_canvas)
+
+    def update_angle(self, new_angle):
+        self.angle = new_angle
+        self._update_canvas()
+
+    def _update_canvas(self, *args):
+        self.canvas.clear()
+        
+        center_x, center_y = self.center
+        radius = min(self.width, self.height) * 0.4  # Radius des Kreises
+        
+        with self.canvas:
+            # Wasserbereich komplett ausfüllen (UNTERE Hälfte)
+            self._draw_water_area(center_x, center_y, radius)
+            
+            # Kreis zeichnen
+            Color(0.8, 0.8, 0.8, 1)  # Hellgrau für Kreis
+            Line(circle=(center_x, center_y, radius), width=2)
+            
+            # Farbbereiche für die Skala
+            self._draw_color_sectors(center_x, center_y, radius)
+            
+            # Gradteilung zeichnen (-45° bis +45°)
+            self._draw_scale(center_x, center_y, radius)
+            
+            # Boots-Querschnitt zeichnen (bewegt sich mit, 90° zum Mast)
+            self._draw_boat_cross_section(center_x, center_y, radius)
+            
+            # Mast zeichnen (zeigt auf aktuellen Winkel)
+            self._draw_mast(center_x, center_y, radius)
+
+    def _draw_water_area(self, center_x, center_y, radius):
+        """Zeichnet den Wasserbereich als ausgefüllten Halbkreis UNTEN"""
+        Color(0.6, 0.8, 1.0, 0.6)  # Hellblau
+        
+        # OBEREN Halbkreis ausfüllen (von 90° bis 270°) - das ist die UNTERE Hälfte
+        points = []
+        
+        # Vom rechten Rand starten (90°)
+        start_angle = 90
+        end_angle = 270
+        
+        # Ersten Punkt hinzufügen
+        start_rad = math.radians(start_angle)
+        points.extend([center_x + radius * math.sin(start_rad), 
+                      center_y + radius * math.cos(start_rad)])
+        
+        # Halbkreis zeichnen (von 90° bis 270° - das ist die UNTERE Hälfte)
+        for angle in range(start_angle, end_angle + 1, 2):
+            angle_rad = math.radians(angle)
+            x = center_x + radius * math.sin(angle_rad)
+            y = center_y + radius * math.cos(angle_rad)
+            points.extend([x, y])
+        
+        # Letzten Punkt hinzufügen
+        end_rad = math.radians(end_angle)
+        points.extend([center_x + radius * math.sin(end_rad), 
+                      center_y + radius * math.cos(end_rad)])
+        
+        # Zurück zum Startpunkt für geschlossene Form
+        points.extend([center_x + radius * math.sin(start_rad), 
+                      center_y + radius * math.cos(start_rad)])
+        
+        # Gefüllte Form zeichnen mit vielen Dreiecken vom Mittelpunkt aus
+        for i in range(2, len(points)-2, 2):
+            Color(0.6, 0.8, 1.0, 0.6)  # Hellblau
+            from kivy.graphics import Triangle
+            Triangle(points=[
+                center_x, center_y,  # Mittelpunkt
+                points[i], points[i+1],  # Erster Punkt auf dem Kreis
+                points[i+2], points[i+3]  # Nächster Punkt auf dem Kreis
+            ])
+
+    def _draw_color_sectors(self, center_x, center_y, radius):
+        """Zeichnet die farbigen Bereiche nur hinter den Skalenstrichen"""
+        # Grüner Bereich (rechts, 0° bis +45°)
+        Color(0, 0.8, 0, 0.4)  # Grün
+        for angle in range(0, 45, 1):
+            angle_rad = math.radians(angle)
+            inner_radius = radius * 0.92
+            outer_radius = radius * 1.08
+            
+            points = [
+                center_x + inner_radius * math.sin(angle_rad), center_y + inner_radius * math.cos(angle_rad),
+                center_x + outer_radius * math.sin(angle_rad), center_y + outer_radius * math.cos(angle_rad),
+                center_x + outer_radius * math.sin(math.radians(angle + 1)), center_y + outer_radius * math.cos(math.radians(angle + 1)),
+                center_x + inner_radius * math.sin(math.radians(angle + 1)), center_y + inner_radius * math.cos(math.radians(angle + 1))
+            ]
+            Line(points=points, close=True, width=1)
+        
+        # Roter Bereich (links, 0° bis -45°)
+        Color(0.8, 0, 0, 0.4)  # Rot
+        for angle in range(0, -45, -1):
+            angle_rad = math.radians(angle)
+            inner_radius = radius * 0.92
+            outer_radius = radius * 1.08
+            
+            points = [
+                center_x + inner_radius * math.sin(angle_rad), center_y + inner_radius * math.cos(angle_rad),
+                center_x + outer_radius * math.sin(angle_rad), center_y + outer_radius * math.cos(angle_rad),
+                center_x + outer_radius * math.sin(math.radians(angle - 1)), center_y + outer_radius * math.cos(math.radians(angle - 1)),
+                center_x + inner_radius * math.sin(math.radians(angle - 1)), center_y + inner_radius * math.cos(math.radians(angle - 1))
+            ]
+            Line(points=points, close=True, width=1)
+
+    def _draw_scale(self, center_x, center_y, radius):
+        """Zeichnet die Gradteilung von -45° bis +45°"""
+        # Hauptmarkierungen bei ±15°, ±30°, ±45°
+        main_angles = [-45, -30, -15, 0, 15, 30, 45]
+        
+        for angle in main_angles:
+            self._draw_scale_mark(center_x, center_y, radius, angle, is_main=True)
+        
+        # Kleine Markierungen zwischen den Hauptmarkierungen
+        small_angle_groups = [
+            range(-40, -30, 5),   # Zwischen -45° und -30°
+            range(-25, -15, 5),   # Zwischen -30° und -15°
+            range(-10, 0, 5),     # Zwischen -15° und 0°
+            range(5, 15, 5),      # Zwischen 0° und 15°
+            range(20, 30, 5),     # Zwischen 15° und 30°
+            range(35, 45, 5)      # Zwischen 30° und 45°
+        ]
+        
+        for angle_group in small_angle_groups:
+            for angle in angle_group:
+                self._draw_scale_mark(center_x, center_y, radius, angle, is_main=False)
+
+    def _draw_scale_mark(self, center_x, center_y, radius, angle, is_main):
+        """Zeichnet eine einzelne Skalenmarkierung"""
+        angle_rad = math.radians(angle)
+        
+        if is_main:
+            inner_radius = radius * 0.85
+            outer_radius = radius * 1.15
+            Color(0, 0, 0, 1)
+            line_width = 3
+        else:
+            inner_radius = radius * 0.92
+            outer_radius = radius * 1.08
+            Color(0.5, 0.5, 0.5, 1)
+            line_width = 1
+        
+        start_x = center_x + inner_radius * math.sin(angle_rad)
+        start_y = center_y + inner_radius * math.cos(angle_rad)
+        end_x = center_x + outer_radius * math.sin(angle_rad)
+        end_y = center_y + outer_radius * math.cos(angle_rad)
+        
+        Line(points=[start_x, start_y, end_x, end_y], width=line_width)
+
+    def _draw_boat_cross_section(self, center_x, center_y, radius):
+        """Zeichnet den Boots-Querschnitt als Halbkreis mit Kiel (90° zum Mast)"""
+        angle_rad = math.radians(self.angle)
+        
+        # Boot bewegt sich mit dem Winkel
+        boat_center_x = center_x + radius * 0.1 * math.sin(angle_rad)
+        boat_center_y = center_y + radius * 0.1 * math.cos(angle_rad)
+        
+        # Bootsrumpf als Halbkreis (runde Seite nach UNTEN)
+        Color(0, 0, 0, 1)  # Schwarz für Rumpf
+        
+        boat_radius = radius * 0.25
+        
+        # Halbkreis zeichnen (von 0° bis 180° - runde Seite nach UNTEN)
+        # Der Halbkreis ist um 90° zum Mast gedreht
+        hull_points = []
+        for angle in range(-15, 196, 5):
+            local_angle_rad = math.radians(angle)
+            # Boot ist um 90° zum Mast gedreht (Mast + 90°)
+            rotated_angle = local_angle_rad + angle_rad + math.pi/2  # +90° zum Mast
+            x = boat_center_x + boat_radius * math.sin(rotated_angle)
+            y = boat_center_y + boat_radius * math.cos(rotated_angle)
+            hull_points.extend([x, y])
+        
+        Line(points=hull_points, width=3)
+
+    def _draw_mast(self, center_x, center_y, radius):
+        """Zeichnet den Mast, der auf den aktuellen Winkel zeigt"""
+        Color(0.2, 0.2, 0.2, 1)  # Dunkelgrau für Mast
+        
+        angle_rad = math.radians(self.angle)
+        mast_length = radius * 0.7
+        
+        # Mast von der Mitte zum Kreisrand
+        mast_end_x = center_x + mast_length * math.sin(angle_rad)
+        mast_end_y = center_y + mast_length * math.cos(angle_rad)
+        
+        Line(points=[center_x, center_y, mast_end_x, mast_end_y], width=4)
+        
+        # Aktuelle Gradzahl anzeigen
+        self._draw_angle_indicator(center_x, center_y, radius)
+
+    def _draw_angle_indicator(self, center_x, center_y, radius):
+        """Zeichnet die aktuelle Gradzahl"""
+        Color(1, 0, 0, 1)
+        
+        angle_rad = math.radians(self.angle)
+        indicator_radius = radius * 0.82
+        
+        indicator_x = center_x + indicator_radius * math.sin(angle_rad)
+        indicator_y = center_y + indicator_radius * math.cos(angle_rad)
+        
+        arrow_size = radius * 0.1
+        arrow_points = [
+            indicator_x, indicator_y,
+            indicator_x - arrow_size * math.sin(angle_rad - 0.3), indicator_y - arrow_size * math.cos(angle_rad - 0.3),
+            indicator_x - arrow_size * math.sin(angle_rad + 0.3), indicator_y - arrow_size * math.cos(angle_rad + 0.3)
+        ]
+        Line(points=arrow_points, close=True, width=2)
+
+# =============================================================================
 # POPUP CLASSES
 # =============================================================================
 
@@ -226,6 +443,77 @@ class HelligkeitPopup(Popup):
 # =============================================================================
 # VIEW CLASSES
 # =============================================================================
+
+class AnimationView(BaseView):
+    def __init__(self, app, **kwargs):
+        super().__init__(**kwargs)
+        self.app            = app
+        self._setup_ui()
+
+    def _setup_ui(self):
+        self.animation_label = self.create_label('NEIGUNGSANZEIGE', 40, "#000000", 
+                                               (1, 0.1), {'top': 1})
+
+        # Container für die Neigungsanzeige
+        self.inclinometer_container = FloatLayout(size_hint=(0.8, 0.7),
+                                                 pos_hint={'center_x': 0.5, 'center_y': 0.5})
+        self.add_widget(self.inclinometer_container)
+
+        # Neigungsanzeige Widget
+        self.inclinometer = BoatInclinometer(size_hint=(0.8, 0.8),
+                                           pos_hint={'center_x': 0.5, 'center_y': 0.5})
+        self.inclinometer_container.add_widget(self.inclinometer)
+
+        # Text-Labels für Zahlen außerhalb des Kreises
+        self._create_number_labels()
+
+        # Anzeige des Neigungswinkels - DIREKT ZUM CONTAINER HINZUFÜGEN
+        self.angle_label = Label(text='Heel: 0.0°', font_size=30, color="#000000",
+                                size_hint=(1, 0.1), pos_hint={'center_x': 0.6, 'top': 0.25})
+        self.inclinometer_container.add_widget(self.angle_label)
+        
+        self.angle_pitch_label = Label(text='Trim: 0.0°', font_size=30, color="#000000",
+                                      size_hint=(1, 0.1), pos_hint={'center_x': 0.4, 'top': 0.25})
+        self.inclinometer_container.add_widget(self.angle_pitch_label)
+
+        # Exit Button
+        self.create_button('ZURÜCK', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
+                         self.exit_behavior)
+
+        # Timer für Animation-Updates
+        Clock.schedule_interval(self.update_animation, self.app.config_data.UPDATE_INTERVAL_MS/1000)
+
+    def _create_number_labels(self):
+        """Erstellt Text-Labels für die Zahlen außerhalb des Kreises"""
+        # Label für 0° - oben in der Mitte
+        self.label_0 = Label(text='0°', font_size=28, color=(0, 0, 0, 1),
+                           size_hint=(None, None), size=(40, 40),
+                           pos_hint={'center_x': 0.502, 'top': 0.80})
+        self.add_widget(self.label_0)
+        
+        # Label für 30° - rechts oben
+        self.label_30 = Label(text='30°', font_size=28, color=(0, 0, 0, 1),
+                            size_hint=(None, None), size=(50, 40),
+                            pos_hint={'right': 0.62, 'top': 0.77})
+        self.add_widget(self.label_30)
+        
+        # Label für -30° - links oben
+        self.label_minus_30 = Label(text='-30°', font_size=28, color=(0, 0, 0, 1),
+                                  size_hint=(None, None), size=(60, 40),
+                                  pos_hint={'x': 0.38, 'top': 0.77})
+        self.add_widget(self.label_minus_30)
+
+    def exit_behavior(self, *args):
+        self.app.screen_manager.current = 'menuview'
+
+    def update_animation(self, dt):
+        # Zufälligen Neigungswinkel generieren (-45° bis +45°)
+        angle = random.uniform(-45, 45)
+        self.angle_label.text = f'Heel: {angle:+.1f}°'
+        self.angle_pitch_label.text = f'Trim: {angle:+.1f}°'
+        
+        # Neigungsanzeige aktualisieren
+        self.inclinometer.update_angle(angle)
 
 class HomeView(BaseView):
     def __init__(self, app, **kwargs):
@@ -514,7 +802,7 @@ class MenuView(BaseView):
         self.app.screen_manager.current = 'configview'
 
     def open_animation(self):
-        self.app.screen_manager.current = 'nightview'
+        self.app.screen_manager.current = 'animationview'
         
 ###############################################################################
 class ConfigView(BaseView):
@@ -848,8 +1136,8 @@ class Schiffsmonitor(App):
             ('homeview', HomeView(app=self)),
             ('menuview', MenuView(app=self)),
             ('nightview', NightView(app=self)),
-            ('configview', ConfigView(app=self))#,
-            #('animationview', AnimationView())
+            ('configview', ConfigView(app=self)),
+            ('animationview', AnimationView(app=self))
         ]
         for name, view in screens:
             screen = Screen(name=name)
