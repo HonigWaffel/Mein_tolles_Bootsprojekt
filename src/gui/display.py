@@ -145,55 +145,28 @@ anzeige_config = AnzeigeKonfiguration()
 # POPUP CLASSES
 # =============================================================================
 
-class BrightnessOverlay(Widget):
+class HelligkeitPopup(Popup):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.brightness_level = 100
-        self.update_canvas()
-        
-    def update_canvas(self):
-        self.canvas.clear()
-        with self.canvas:
-            # Opazität berechnen: 100% = transparent, 0% = komplett schwarz
-            opacity = 1.0 - (self.brightness_level / 100.0)
-            Color(0, 0, 0, opacity)
-            Rectangle(pos=self.pos, size=self.size)
-    
-    def set_brightness(self, level):
-        self.brightness_level = max(10, min(100, level))  # Begrenzen auf 10-100%
-        self.update_canvas()
-    
-    def on_size(self, instance, value):
-        self.update_canvas()
-    
-    def on_pos(self, instance, value):
-        self.update_canvas()
-
-
-class HelligkeitPopup(Popup):
-    def __init__(self, main_app, **kwargs):
-        super().__init__(**kwargs)
-        self.main_app = main_app  # Referenz auf Ihre Haupt-App
         self.title = 'Helligkeit einstellen'
         self.size_hint = (0.6, 0.4)
         self.auto_dismiss = False
         
         content = BoxLayout(orientation='vertical', spacing=10, padding=10)
         
-        # Aktuelle Helligkeit aus der Main-App holen
-        current_brightness = getattr(main_app, 'aktuelle_helligkeit', 100)
-        
+        # Helligkeitswert Anzeige
         self.helligkeit_label = Label(
-            text=f'Helligkeit: {int(current_brightness)}%',
+            text='Helligkeit: 100%',
             font_size=24,
             size_hint=(1, 0.3)
         )
         content.add_widget(self.helligkeit_label)
         
+        # Schiebebalken für Helligkeit
         self.helligkeit_slider = Slider(
-            min=10,  # Mindestens 10% damit man noch was sieht
+            min=0,
             max=100,
-            value=current_brightness,
+            value=100,
             step=1,
             size_hint=(1, 0.3)
         )
@@ -201,18 +174,21 @@ class HelligkeitPopup(Popup):
         self.helligkeit_slider.bind(value=self.update_helligkeit_label)
         content.add_widget(self.helligkeit_slider)
         
+        # Button-Layout
         button_layout = BoxLayout(orientation='horizontal', spacing=10, size_hint=(1, 0.3))
         
+        # Übernehmen-Button
         self.uebernehmen_btn = Button(
             text='Übernehmen',
-            background_color=(0.2, 0.8, 0.8, 1)
+            background_color='#33cccc'
         )
         self.uebernehmen_btn.bind(on_press=self.uebernehmen_helligkeit)
         button_layout.add_widget(self.uebernehmen_btn)
         
+        # Abbrechen-Button
         self.abbrechen_btn = Button(
             text='Abbrechen',
-            background_color=(0.8, 0.8, 0.8, 1)
+            background_color='#cccccc'
         )
         self.abbrechen_btn.bind(on_press=self.dismiss)
         button_layout.add_widget(self.abbrechen_btn)
@@ -221,26 +197,31 @@ class HelligkeitPopup(Popup):
         self.content = content
         
     def update_helligkeit_label(self, instance, value):
+        """Aktualisiert die Helligkeits-Anzeige"""
         self.helligkeit_label.text = f'Helligkeit: {int(value)}%'
-        # Sofortige Vorschau
-        if hasattr(self.main_app, 'set_brightness'):
-            self.main_app.set_brightness(int(value))
     
     def uebernehmen_helligkeit(self, instance):
+        """Setzt die Helligkeit des HDMI-Displays"""
         helligkeit = int(self.helligkeit_slider.value)
-        # Endgültig setzen
-        if hasattr(self.main_app, 'set_brightness'):
-            self.main_app.set_brightness(helligkeit)
-        self.dismiss()
-    
-    def on_open(self):
-        """Stellt sicher dass der Slider den aktuellen Wert hat"""
-        current_brightness = getattr(self.main_app, 'aktuelle_helligkeit', 100)
-        self.helligkeit_slider.value = current_brightness
-        self.helligkeit_label.text = f'Helligkeit: {int(current_brightness)}%'
-            
-            
-
+        try:
+            # Befehl zur Helligkeitseinstellung für HDMI-Display
+            #subprocess.run(['echo', f'{helligkeit}', '>', '/sys/class/backlight/*/brightness'], shell=True)
+            subprocess.run(['vcgencmd', 'display_power', '1', str(helligkeit)], check=True)
+            self.dismiss()
+        except subprocess.CalledProcessError as e:
+            fehler_popup = Popup(
+                title='Fehler',
+                content=Label(text=f'Fehler beim Einstellen der Helligkeit:\n{str(e)}'),
+                size_hint=(0.6, 0.3)
+            )
+            fehler_popup.open()
+        except Exception as e:
+            fehler_popup = Popup(
+                title='Fehler',
+                content=Label(text=f'Unerwarteter Fehler:\n{str(e)}'),
+                size_hint=(0.6, 0.3)
+            )
+            fehler_popup.open()
 
 # =============================================================================
 # VIEW CLASSES
@@ -404,12 +385,10 @@ class MenuView(BaseView):
         self.app = app
         self.dropdown = None
         self._setup_ui()
-        self.aktuelle_helligkeit = 100
-        self.brightness_overlay = None
-        
+         
 
     def _setup_ui(self):
-        self.brightness_overlay = BrightnessOverlay()
+        
         # Menü-Überschrift
         self.create_label('MENÜ', 40, "#000000", (1, 0.1), {'top': 1})
 
