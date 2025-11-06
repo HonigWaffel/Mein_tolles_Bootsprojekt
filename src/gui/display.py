@@ -16,6 +16,8 @@ import math
 import subprocess
 from kivy.uix.popup import Popup
 from kivy.uix.slider import Slider
+import os
+import glob
 
 # =============================================================================
 # HELPER CLASSES
@@ -204,7 +206,30 @@ class HelligkeitPopup(Popup):
         try:
             # Befehl zur Helligkeitseinstellung für HDMI-Display
             #subprocess.run(['echo', f'{helligkeit}', '>', '/sys/class/backlight/*/brightness'], shell=True)
-            subprocess.run(['vcgencmd', 'display_power', '1', str(helligkeit)], check=True)
+            backlight_dirs = glob.glob('/sys/class/backlight/*')
+            
+            if not backlight_dirs:
+                raise Exception("Kein Backlight-Device gefunden")
+            # Nehme das erste gefundene Backlight-Verzeichnis (normalerweise '10-0045' für official display oder 'rpi_backlight')
+            backlight_dir = backlight_dirs[0]
+            brightness_file = os.path.join(backlight_dir, 'brightness')
+            max_brightness_file = os.path.join(backlight_dir, 'max_brightness')
+            
+            # Maximalen Wert lesen um den Prozentsatz umzurechnen
+            if os.path.exists(max_brightness_file):
+                with open(max_brightness_file, 'r') as f:
+                    max_brightness = int(f.read().strip())
+            else:
+                # Fallback, falls max_brightness nicht existiert
+                max_brightness = 255
+            
+            # Helligkeitswert berechnen
+            brightness_value = int((helligkeit / 100) * max_brightness)
+
+            # Brightness setzen (benötigt root-Rechte)
+            with open(brightness_file, 'w') as f:
+                f.write(str(brightness_value))
+
             self.dismiss()
         except subprocess.CalledProcessError as e:
             fehler_popup = Popup(
