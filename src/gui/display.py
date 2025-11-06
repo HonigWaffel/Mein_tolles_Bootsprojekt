@@ -578,42 +578,40 @@ class ConfigView(BaseView):
         container = BoxLayout(orientation='vertical', size_hint=(0.3, 1), spacing=2)
         parent_layout.add_widget(container)
 
-        label = Label(text=title, font_size=20, color='#000000', size_hint=(1, 0.1))
+        label = Label(text=title, font_size=20, color='#000000', size_hint=(1, 0.01))
         container.add_widget(label)
 
-        main_button = Button(text='Auswählen', size_hint=(1, 0.2), background_color='#33cccc')
+        main_button = Button(text='Auswählen', size_hint=(1, 0.01), background_color='#33cccc')
         container.add_widget(main_button)
 
-        anzeige = Label(text=f'Tiefe: 0.0', font_size=24, color='#006666', size_hint=(1, 0.2))
+        anzeige = Label(text=f'Tiefe: 0.0', font_size=24, color='#006666', size_hint=(1, 0.01))
         container.add_widget(anzeige)
 
-        # Dropdown einmal erstellen
-        dropdown = DropDown(auto_dismiss=True)
-        options = [
-            ('Tiefe', 'tiefe'),
-            ('STW', 'speed'),
-            ('Wind', 'wind'),
-            ('Wassertemperatur', 'wasser_temp'),
-            ('LOG', 'log'),
-            ('--', 'leer')
-        ]
-
-        for text, opt_id in options:
-            b = Button(text=text, size_hint_y=None, height=44)
-            b.bind(on_release=lambda b, opt=opt_id: self.bereich_auswahl(area_id, b, opt, dropdown))
-            dropdown.add_widget(b)
-
-        setattr(self, f'dropdown_{area_id}', dropdown)
-
-        # Button öffnet Dropdown nur, wenn es noch nicht offen ist
         def open_dropdown(btn):
-            if not dropdown.attach_to_window:
-                dropdown.open(btn)
+            dropdown = DropDown(auto_dismiss=True)
+            options = [
+                ('Tiefe', 'tiefe'),
+                ('STW', 'speed'),
+                ('Wind', 'wind'),
+                ('Wassertemperatur', 'wasser_temp'),
+                ('LOG', 'log'),
+                ('--', 'leer')
+            ]
+            for text, opt_id in options:
+                b = Button(text=text, size_hint_y=None, height=44)
+                # Übergabe des Dropdowns direkt an die Auswahlfunktion
+                b.bind(on_release=lambda b, opt=opt_id: self.bereich_auswahl(area_id, b, opt, dropdown))
+                dropdown.add_widget(b)
+            dropdown.open(btn)
 
         main_button.bind(on_release=open_dropdown)
 
+        # Widgets speichern (Dropdown nicht nötig)
         setattr(self, f'main_button_{area_id}', main_button)
         setattr(self, f'anzeige_{area_id}', anzeige)
+
+
+
 
     def _init_current_values(self):
         """Initialisiert die aktuellen Werte"""
@@ -630,7 +628,8 @@ class ConfigView(BaseView):
         main_button = getattr(self, f'main_button_{bereich}')
         main_button.text = button.text
         setattr(self, f'aktuelle_{bereich}_anzeige', option_id)
-        dropdown.dismiss()  # Dropdown schließt nach Auswahl
+        dropdown.dismiss()
+
 
 
 
