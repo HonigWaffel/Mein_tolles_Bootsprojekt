@@ -19,6 +19,8 @@ class DataParser:
 
         # Puffer für geglättete Temperatur (rolling average)
         self.tempbuffer = deque(maxlen=5)
+        self.logbuffer  = deque(maxlen=5)
+        self.tripbuffer = deque(maxlen=5)
 
         self.running = False
         self.update_interval = config.UPDATE_INTERVAL_MS / 1000  # ms → sek
@@ -80,15 +82,67 @@ class DataParser:
             self.pitch  = round(pitch_raw * 0.0001 * 57.2958, 2)  # rad → deg 
             self.roll   = round(roll_raw  * 0.0001 * 57.2958, 2)  # rad → deg
 
-        elif pgn == 128275:  # Logge / zurückgelegte Distanz
-            log_raw  = int.from_bytes(data[0:4], byteorder='little', signed=False)
-            trip_raw = int.from_bytes(data[4:8], byteorder='little', signed=False)
+        elif pgn == 128275:  # Log / Trip Distance (NMEA2000)
+            # Bytes 0..3 = Distance Log (0.1 m units) per NMEA2000
+            raw_field = bytes(data[0:4])  # sicherstellen: bytes-Objekt
 
-            log_m  = log_raw / 10.0     # total distance in meters
-            trip_m = trip_raw / 10.0    # trip distance in meters
-            # Meter → Nautische Meilen
-            self.log  = round(log_m * 0.000539957, 2)
-            self.trip = round(trip_m * 0.000539957, 2)
+            raw_val = self.read_variable_le_uint(raw_field)
+            if raw_val is None:
+                # kein gültiger Wert
+                # self.log unverändert lassen oder auf None setzen, je nach gewünschtem Verhalten
+                self.log = None
+            else:
+                # raw_val ist die aus den vorhandenen Bytes gelesene Zahl
+                # NMEA: Distance Log resolution = 0.1 m
+                meters = raw_val / 10.0
+
+                # Meter -> Nautische Meilen (1 m = 1/1852 NM)
+                nautical_miles = meters * 0.000539957
+                self.logbuffer.append(nautical_miles)
+                averaged = sum(self.logbuffer) / len(self.logbuffer)
+                self.log = round(averaged, 2)
+                
+            trip_raw_field = bytes(data[4:8])  # sicherstellen: bytes-Objekt
+
+            trip_raw_field = self.read_variable_le_uint(trip_raw_field)
+            if trip_raw_field is None:
+                # kein gültiger Wert
+                # self.log unverändert lassen oder auf None setzen, je nach gewünschtem Verhalten
+                self.log = None
+            else:
+                # raw_val ist die aus den vorhandenen Bytes gelesene Zahl
+                # NMEA: Distance Log resolution = 0.1 m
+                meters = trip_raw_field / 10.0
+
+                # Meter -> Nautische Meilen (1 m = 1/1852 NM)
+                nautical_miles = meters * 0.000539957
+                self.tripbuffer.append(nautical_miles)
+                averaged = sum(self.tripbuffer) / len(self.tripbuffer)
+                self.trip = round(averaged, 2)
 
         else:
             pass  # Unbekannter PGN → ignorieren
+        
+    def read_variable_le_uint(self, b: bytes):
+        """
+        Liest ein little-endian unsigned integer aus einem 4-Byte-Feld,
+        berücksichtigt 0xFF-Füllbytes (NMEA2000 'not available' pattern).
+        Rückgabe: integer oder None falls 'nicht verfügbar' (alle 0xFF).
+        """
+        if len(b) != 4:
+            raise ValueError("Erwarte genau 4 Bytes")
+
+        # Wenn alle Bytes 0xFF => ungültig
+        if b == b'\xff\xff\xff\xff':
+            return None
+
+        # Finde das höchste Index, das NICHT 0xFF ist (von oben/High-Byte aus)
+        last = 3
+        while last >= 0 and b[last] == 0xFF:
+            last -= 1
+
+        if last < 0:
+            return None
+
+        valid = b[:last+1]  # nur die gültigen niederwertigen Bytes
+        return int.from_bytes(valid, byteorder='little', signed=False)
