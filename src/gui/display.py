@@ -49,8 +49,8 @@ class GetData:
             'wasser_temp': lambda: f"{wasser_temp:.1f}°C",
             'log': lambda: f"{log:.2f} nm",
             'wind': lambda: f"{wind:.2f} kn",
-            'pitch': lambda: f"{pitch:.2f} °",
-            'roll': lambda: f"{roll:.2f} °",
+            'pitch': lambda: f"{pitch:.1f} °",
+            'roll': lambda: f"{roll:.1f} °",
             'leer': lambda: ''
         }
         return values.get(display_type, lambda: '')()
@@ -518,8 +518,8 @@ class AnimationView(BaseView):
             pitch_angle = safe_float(getattr(self.app.parser, 'pitch', 0.0))
             
             # Aktualisiere die Text-Labels mit den echten Parser-Daten
-            self.angle_label.text = f'Heel: {heel_angle:+.2f}°'
-            self.angle_pitch_label.text = f'Trim: {pitch_angle:+.2f}°'
+            self.angle_label.text = f'Heel: {heel_angle:+.1f}°'
+            self.angle_pitch_label.text = f'Trim: {pitch_angle:+.1f}°'
             
             # Aktualisiere die Neigungsanzeige mit dem Roll-Winkel (Heel)
             self.inclinometer.update_angle(heel_angle)
@@ -529,18 +529,9 @@ class AnimationView(BaseView):
             print(f"Fehler beim Abrufen der Neigungsdaten: {e}")
             heel_angle = 0.0
             pitch_angle = 0.0
-            self.angle_label.text = f'Heel: {heel_angle:+.1f}°'
-            self.angle_pitch_label.text = f'Trim: {pitch_angle:+.1f}°'
+            self.angle_label.text = f'Heel: ERR{heel_angle:+.1f}°'
+            self.angle_pitch_label.text = f'Trim: ERR{pitch_angle:+.1f}°'
             self.inclinometer.update_angle(heel_angle)
-        
-        
-        # Zufälligen Neigungswinkel generieren (-45° bis +45°)
-        #angle = random.uniform(-45, 45)
-        #self.angle_label.text = f'Heel: {angle:+.1f}°'
-        #self.angle_pitch_label.text = f'Trim: {angle:+.1f}°'
-        
-        # Neigungsanzeige aktualisieren
-        # self.inclinometer.update_angle(angle)
 
 class HomeView(BaseView):
     def __init__(self, app, **kwargs):
@@ -591,9 +582,10 @@ class HomeView(BaseView):
         self.update_uhrzeit()
         self.update_anzeige_titel()
         self.update_anzeigen()
-
+        self.update_animation()
+        
     def _setup_animation(self):
-        """Setup für die Neigungsanimation"""
+        #Setup für die Neigungsanimation
         self.animation_container = FloatLayout(size_hint=(0.35, 0.35),
                                               pos_hint={'x': 0.325, 'y': 0})
         self.add_widget(self.animation_container)
@@ -606,14 +598,14 @@ class HomeView(BaseView):
         self._create_number_labels()
 
         # Zahl-Anzeige des Neigungswinkels - DIREKT ZUM CONTAINER HINZUFÜGEN
-        self.angle_label = Label(text='Heel: 0.0°', font_size=20, color="#000000",
+        self.angle_label = Label(text='Heel123: 0.0°', font_size=20, color="#000000",
                                 size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.40})
         self.animation_container.add_widget(self.angle_label)
 
         self.angle_pitch_label = Label(text='Trim: 0.0°', font_size=20, color="#000000",
                                       size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.30})
         self.animation_container.add_widget(self.angle_pitch_label)
-
+        
     def _create_number_labels(self):
         """Erstellt Text-Labels für die Zahlen außerhalb des Kreises"""
         # Label für 0° - oben in der Mitte
@@ -687,15 +679,6 @@ class HomeView(BaseView):
     def button_behavior(self, *args):
         self.app.screen_manager.current = 'menuview'
 
-    def update_animation(self, dt):
-        # Zufälligen Neigungswinkel generieren (-45° bis +45°)
-        angle = random.uniform(-45, 45)
-        self.angle_label.text = f'Heel: {angle:+.1f}°'
-        self.angle_pitch_label.text = f'Trim: {angle:+.1f}°'
-        
-        # Neigungsanzeige aktualisieren
-        self.inclinometer.update_angle(angle) 
-
     def update_anzeige_titel(self):
         """Aktualisiert alle Anzeige-Titel"""
         titel_mapping = [
@@ -737,6 +720,7 @@ class HomeView(BaseView):
     def update_daten(self, dt):
         self.update_anzeigen()
         self.update_uhrzeit()
+        self.update_animation()
 
     def update_uhrzeit(self):
         jetzt = datetime.now()
@@ -745,6 +729,29 @@ class HomeView(BaseView):
 
         self.datum_label.text = datum_text
         self.uhrzeit_label.text = uhrzeit_text
+
+    def update_animation(self):
+        # Hole die aktuellen Winkel vom Parser
+        try:
+            # Verwende die safe_float Funktion für robuste Typkonvertierung
+            heel_angle = safe_float(getattr(self.app.parser, 'roll', 0.0))
+            pitch_angle = safe_float(getattr(self.app.parser, 'pitch', 0.0))
+            
+            # Aktualisiere die Text-Labels mit den echten Parser-Daten
+            self.angle_label.text = f'Heel: {heel_angle:+.1f}°'
+            self.angle_pitch_label.text = f'Trim: {pitch_angle:+.1f}°'
+            
+            # Aktualisiere die Neigungsanzeige mit dem Roll-Winkel (Heel)
+            self.inclinometer.update_angle(heel_angle)
+            
+        except Exception as e:
+            # Fallback bei Fehler - verwende Standardwerte
+            print(f"Fehler beim Abrufen der Neigungsdaten: {e}")
+            heel_angle = 0.0
+            pitch_angle = 0.0
+            self.angle_label.text = f'Heel: ERR{heel_angle:+.1f}°'
+            self.angle_pitch_label.text = f'Trim: ERR{pitch_angle:+.1f}°'
+            self.inclinometer.update_angle(heel_angle)
     
 ###############################################################################
 class MenuView(BaseView): 
@@ -962,6 +969,8 @@ class ConfigView(BaseView):
                 ('Wind', 'wind'),
                 ('Wassertemperatur', 'wasser_temp'),
                 ('LOG', 'log'),
+                ('Trim', 'pitch'),
+                ('Heel', 'roll'),
                 ('--', 'leer')
             ]
             for text, opt_id in options:
@@ -976,9 +985,6 @@ class ConfigView(BaseView):
         # Widgets speichern (Dropdown nicht nötig)
         setattr(self, f'main_button_{area_id}', main_button)
         setattr(self, f'anzeige_{area_id}', anzeige)
-
-
-
 
     def _init_current_values(self):
         """Initialisiert die aktuellen Werte"""
@@ -996,9 +1002,6 @@ class ConfigView(BaseView):
         main_button.text = button.text
         setattr(self, f'aktuelle_{bereich}_anzeige', option_id)
         dropdown.dismiss()
-
-
-
 
     def save_konfiguration(self, instance):
 
@@ -1035,7 +1038,7 @@ class ConfigView(BaseView):
                 # Titel für die Anzeige
                 titel_mapping = {
                     'tiefe': 'Tiefe', 'speed': 'STW', 'wind': 'Wind',
-                    'wasser_temp': 'Wasser', 'log': 'LOG', 'leer': ''
+                    'wasser_temp': 'Wasser', 'log': 'LOG', 'Trim': 'pitch','Heel': 'roll', 'leer': ''
                 }
                 titel = titel_mapping.get(display_type, '')
                 

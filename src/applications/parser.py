@@ -16,6 +16,8 @@ class DataParser:
         self.log        = 0.0
         self.watertemp  = 0.0   # <-- hinzugefügt
         self.trip       = 0.0
+        self.pitch      = 0.0
+        self.roll       = 0.0
 
         # Puffer für geglättete Temperatur (rolling average)
         self.tempbuffer = deque(maxlen=5)
@@ -76,11 +78,17 @@ class DataParser:
 
             self.watertemp = round(averaged, 1)
 
-        elif pgn == 127257:  # Attitude (Pitch and Roll)
-            pitch_raw   = int.from_bytes(data[2:4], byteorder='little', signed=True)
-            roll_raw    = int.from_bytes(data[4:6], byteorder='little', signed=True)
-            self.pitch  = round(pitch_raw * 0.0001 * 57.2958, 2)  # rad → deg 
-            self.roll   = round(roll_raw  * 0.0001 * 57.2958, 2)  # rad → deg
+        elif pgn == 127257:  # Attitude
+            # Bytes 2-3 → Pitch/Trim
+            pitch_raw = int.from_bytes(data[3:5], byteorder='little', signed=True)
+            # Bytes 4-5 → Roll/Heel
+            roll_raw  = int.from_bytes(data[5:7], byteorder='little', signed=True)
+
+            # Standard NMEA2000 Umrechnung: 0.0001 rad → Grad
+            self.pitch = round(pitch_raw * 57.2958 * 0.0001, 1)
+            self.roll = round(roll_raw   * 57.2958 * 0.0001, 1)
+
+
 
         elif pgn == 128275:  # Log / Trip Distance (NMEA2000)
             # Bytes 0..3 = Distance Log (0.1 m units) per NMEA2000
