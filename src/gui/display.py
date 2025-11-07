@@ -77,19 +77,36 @@ class DisplayHelper:
 
 class BaseView(FloatLayout):
     """Basisklasse für alle Views mit gemeinsamer Funktionalität"""
-    
     def __init__(self, background_color=(1, 1, 1, 1), **kwargs):
         super().__init__(**kwargs)
         
+        # Basisfarbe speichern, für Helligkeit-Skalierung
+        self._base_bg_color = background_color
+        
+        # Hintergrundfarbe als Instruction speichern
         with self.canvas.before:
-            Color(*background_color)
+            self.bg_color_instruction = Color(*background_color)
             self.rect = Rectangle(size=self.size, pos=self.pos)
+        
+        # Rechteck bei Größenänderung aktualisieren
         self.bind(size=self._update_rect, pos=self._update_rect)
     
     def _update_rect(self, instance, value):
         self.rect.pos = instance.pos
         self.rect.size = instance.size
-    
+
+    def set_helligkeit(self, percent: float):
+        """
+        Setzt die Helligkeit des Hintergrunds über Prozent (0-100)
+        0 = schwarz, 100 = volle Farbe
+        """
+        factor = max(0, min(percent / 100.0, 1.0))  # Clamp 0..1
+        r, g, b, a = self._base_bg_color
+        self.bg_color_instruction.r = r * factor
+        self.bg_color_instruction.g = g * factor
+        self.bg_color_instruction.b = b * factor
+        # Alpha unverändert lassen
+
     def create_button(self, text, size_hint, pos_hint, callback, **kwargs):
         """Erstellt einen standardisierten Button"""
         button = Button(
@@ -369,8 +386,9 @@ class BoatInclinometer(FloatLayout):
 # =============================================================================
 
 class HelligkeitPopup(Popup):
-    def __init__(self, **kwargs):
+    def __init__(self, app, **kwargs):  # App als Parameter übergeben
         super().__init__(**kwargs)
+        self.app = app  # Speichern
         self.title = 'Helligkeit einstellen'
         self.size_hint = (0.6, 0.4)
         self.auto_dismiss = False
@@ -424,20 +442,13 @@ class HelligkeitPopup(Popup):
         self.helligkeit_label.text = f'Helligkeit: {int(value)}%'
     
     def uebernehmen_helligkeit(self, instance):
-        """Setzt die Helligkeit des HDMI-Displays"""
+        """Setzt die Helligkeit des Displays"""
         helligkeit = int(self.helligkeit_slider.value)
         try:
-            # Befehl zur Helligkeitseinstellung für HDMI-Display
-            #subprocess.run(['echo', f'{helligkeit}', '>', '/sys/class/backlight/*/brightness'], shell=True)
-            subprocess.run(['vcgencmd', 'display_power', '1', str(helligkeit)], check=True)
+            # Zugriff auf HomeView über screen_manager
+            homeview = self.app.screen_manager.get_screen('homeview').children[0]
+            homeview.set_helligkeit(helligkeit)
             self.dismiss()
-        except subprocess.CalledProcessError as e:
-            fehler_popup = Popup(
-                title='Fehler',
-                content=Label(text=f'Fehler beim Einstellen der Helligkeit:\n{str(e)}'),
-                size_hint=(0.6, 0.3)
-            )
-            fehler_popup.open()
         except Exception as e:
             fehler_popup = Popup(
                 title='Fehler',
@@ -600,7 +611,7 @@ class HomeView(BaseView):
         self._create_number_labels()
 
         # Zahl-Anzeige des Neigungswinkels - DIREKT ZUM CONTAINER HINZUFÜGEN
-        self.angle_label = Label(text='Heel123: 0.0°', font_size=20, color="#000000",
+        self.angle_label = Label(text='Heel: 0.0°', font_size=20, color="#000000",
                                 size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.40})
         self.animation_container.add_widget(self.angle_label)
 
@@ -847,8 +858,8 @@ class MenuView(BaseView):
 
     def open_helligkeit(self):
         """Öffnet das Helligkeits-Popup"""
-        helligkeit_popup = HelligkeitPopup()
-        helligkeit_popup.open()
+        popup = HelligkeitPopup(app=App.get_running_app())
+        popup.open()
 
     def open_reboot(self):
         self._show_popup("Neustart", "Wirklich neu starten?", self._execute_reboot)
