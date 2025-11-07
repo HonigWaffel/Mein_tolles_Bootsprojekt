@@ -445,9 +445,16 @@ class HelligkeitPopup(Popup):
         """Setzt die Helligkeit des Displays"""
         helligkeit = int(self.helligkeit_slider.value)
         try:
-            # Zugriff auf HomeView über screen_manager
-            homeview = self.app.screen_manager.get_screen('homeview').children[0]
-            homeview.set_helligkeit(helligkeit)
+            # Liste der Screens, die die Helligkeit unterstützen
+            screens_mit_helligkeit = ['homeview', 'menuview', 'configview', 'animationview', 'nightview']
+
+            for screen_name in screens_mit_helligkeit:
+                screen = self.app.screen_manager.get_screen(screen_name)
+                # child[0] ist die BaseView-Erweiterung
+                view = screen.children[0]
+                if hasattr(view, 'set_helligkeit') and callable(view.set_helligkeit):
+                    view.set_helligkeit(helligkeit)
+                    
             self.dismiss()
         except Exception as e:
             fehler_popup = Popup(
@@ -1070,9 +1077,32 @@ class NightView(BaseView):
         self.app = app
         self._setup_ui()
 
+        # Alle Labels sammeln, deren Farbe angepasst werden soll
+        self.text_labels = [
+            getattr(self, attr) for attr in [
+                'datum_label', 'uhrzeit_label',
+                'links_oben_label', 'links_oben_wert',
+                'mitte_oben_label', 'mitte_oben_wert',
+                'rechts_oben_label', 'rechts_oben_wert',
+                'links_mitte_label', 'links_mitte_wert',
+                'mitte_mitte_label', 'mitte_mitte_wert',
+                'rechts_mitte_label', 'rechts_mitte_wert',
+                'links_unten_label', 'links_unten_wert',
+                'rechts_unten_label', 'rechts_unten_wert',
+                'headline_label', 'button_label'
+            ]
+        ]
+
+    def set_helligkeit(self, percent: float):
+        """Passt die Helligkeit der Schrift an (0=schwarz, 100=weiß)"""
+        factor = max(0, min(percent / 100.0, 1.0))
+        for label in self.text_labels:
+            # Ausgangsfarbe ist weiß (1,1,1), multiplizieren mit factor
+            label.color = (factor, factor, factor, label.color[3])
+
     def _setup_ui(self):
 
-        self.create_label('BOOTSDATEN', 40, "#FFFFFF", (1, 0.1), {'top': 1})
+        self.headline_label = self.create_label('BOOTSDATEN', 40, "#FFFFFF", (1, 0.1), {'top': 1})
     
         # Anzeige von Datum und Uhrzeit
         self.datum_label = self.create_label(text='',
@@ -1093,7 +1123,7 @@ class NightView(BaseView):
         self._setup_display_areas()
         
         # Exit-Button
-        self.create_button('EXIT', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
+        self.button_label = self.create_button('EXIT', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
                          self.back_to_home, background_color="#000000", color='#FFFFFF')
         
 
