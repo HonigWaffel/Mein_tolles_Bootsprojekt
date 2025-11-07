@@ -61,10 +61,12 @@ class DisplayHelper:
     
     TITEL_MAPPING = {
         'tiefe': 'TIEFE',
-        'wasser_temp': 'WASSER',
+        'wasser_temp': 'WASSERTEMP',
         'log': 'LOG',
         'wind': 'WIND',
         'speed': 'STW',
+        'pitch': 'TRIM',
+        'roll' : 'HEEL',
         'leer': ''
     }
     
@@ -123,10 +125,10 @@ class AnzeigeKonfiguration:
     def __init__(self):
         self.links_oben_anzeige = 'tiefe'
         self.mitte_oben_anzeige = 'speed'
-        self.rechts_oben_anzeige = 'wind'
+        self.rechts_oben_anzeige = 'pitch'
         self.links_mitte_anzeige = 'tiefe'
-        self.mitte_mitte_anzeige = 'speed'
-        self.rechts_mitte_anzeige = 'wind'
+        self.mitte_mitte_anzeige = 'wind'
+        self.rechts_mitte_anzeige = 'roll'
         self.links_unten_anzeige = 'wasser_temp'
         self.rechts_unten_anzeige = 'log'
 
@@ -749,8 +751,8 @@ class HomeView(BaseView):
             print(f"Fehler beim Abrufen der Neigungsdaten: {e}")
             heel_angle = 0.0
             pitch_angle = 0.0
-            self.angle_label.text = f'Heel: ERR{heel_angle:+.1f}°'
-            self.angle_pitch_label.text = f'Trim: ERR{pitch_angle:+.1f}°'
+            self.angle_label.text = f'Heel: ERR'
+            self.angle_pitch_label.text = f'Trim: ERR'
             self.inclinometer.update_angle(heel_angle)
     
 ###############################################################################
@@ -1038,7 +1040,7 @@ class ConfigView(BaseView):
                 # Titel für die Anzeige
                 titel_mapping = {
                     'tiefe': 'Tiefe', 'speed': 'STW', 'wind': 'Wind',
-                    'wasser_temp': 'Wasser', 'log': 'LOG', 'Trim': 'pitch','Heel': 'roll', 'leer': ''
+                    'wasser_temp': 'Wassertemp', 'log': 'LOG', 'pitch': 'Trim','roll': 'Heel', 'leer': ''
                 }
                 titel = titel_mapping.get(display_type, '')
                 
