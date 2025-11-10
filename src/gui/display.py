@@ -39,6 +39,7 @@ class GetData:
         speed = safe_float(getattr(myself.app.parser, 'speed', 0.0))
         wasser_temp = safe_float(getattr(myself.app.parser, 'watertemp', 0.0))
         log = safe_float(getattr(myself.app.parser, 'log', 0.0))
+        trip = safe_float(getattr(myself.app.parser, 'trip', 0.0))
         wind = safe_float(getattr(myself.app.parser, 'wind', 0.0))
         pitch = safe_float(getattr(myself.app.parser, 'pitch', 0.0))
         roll = safe_float(getattr(myself.app.parser, 'roll', 0.0 ))
@@ -48,6 +49,7 @@ class GetData:
             'speed': lambda: f"{speed:.2f} kn",
             'wasser_temp': lambda: f"{wasser_temp:.1f}°C",
             'log': lambda: f"{log:.2f} nm",
+            'trip': lambda: f"{trip:.2f} nm",
             'wind': lambda: f"{wind:.2f} kn",
             'pitch': lambda: f"{pitch:.1f} °",
             'roll': lambda: f"{roll:.1f} °",

@@ -4,6 +4,8 @@ import random
 from collections import deque
 from services import config  # Konfiguration importieren
 from drivers import read_bus
+from collections import defaultdict
+
 
 class DataParser:
     def __init__(self, config):
@@ -15,12 +17,17 @@ class DataParser:
         self.wind       = 0.0
         self.log        = 0.0
         self.watertemp  = 0.0   # <-- hinzugefügt
-        self.trip       = 0.0
         self.pitch      = 0.0
         self.roll       = 0.0
+        self.last_log_nm    = 0.0
+        self.last_trip_nm   = 0.0
+
 
         # Puffer für geglättete Temperatur (rolling average)
         self.tempbuffer = deque(maxlen=5)
+        # Fast-Packet Buffer (für mehrteilige Nachrichten)
+        self.fp_buffer  = defaultdict(lambda: {"expected": None, "data": bytearray()})
+    
         self.logbuffer  = deque(maxlen=5)
         self.tripbuffer = deque(maxlen=5)
 
@@ -88,45 +95,55 @@ class DataParser:
             self.pitch = round(pitch_raw * 57.2958 * 0.0001, 1)
             self.roll = round(roll_raw   * 57.2958 * 0.0001, 1)
 
+        elif pgn == 128275:  ## TODO keine Reverenz zum bestätigen, so nicht umsetzbar
 
+            if (data[0] & 0xE0) == 0:  # Single-Frame
+                raw_log  = self.read_variable_le_uint(bytes(data[1:5]))
+                #raw_trip = self.read_variable_le_uint(bytes(data[5:9]))
 
-        elif pgn == 128275:  # Log / Trip Distance (NMEA2000)
-            # Bytes 0..3 = Distance Log (0.1 m units) per NMEA2000
-            raw_field = bytes(data[0:4])  # sicherstellen: bytes-Objekt
+                if raw_log is not None:
+                    meters = raw_log / 100.0
+                    nm = meters #* 0.000539957
+                    self.last_log_nm = nm
+                    self.logbuffer.append(nm)
+                    self.log = round(sum(self.logbuffer)/len(self.logbuffer), 2)
 
-            raw_val = self.read_variable_le_uint(raw_field)
-            if raw_val is None:
-                # kein gültiger Wert
-                # self.log unverändert lassen oder auf None setzen, je nach gewünschtem Verhalten
-                self.log = None
-            else:
-                # raw_val ist die aus den vorhandenen Bytes gelesene Zahl
-                # NMEA: Distance Log resolution = 0.1 m
-                meters = raw_val / 10.0
+                #if raw_trip is not None:
+                #    meters = raw_trip / 10.0
+                #    nm = meters * 0.000539957
+                #    self.last_trip_nm = nm
+                #    self.tripbuffer.append(nm)
+                #   self.trip = round(sum(self.tripbuffer)/len(self.tripbuffer), 2)
 
-                # Meter -> Nautische Meilen (1 m = 1/1852 NM)
-                nautical_miles = meters * 0.000539957
-                self.logbuffer.append(nautical_miles)
-                averaged = sum(self.logbuffer) / len(self.logbuffer)
-                self.log = round(averaged, 2)
-                
-            trip_raw_field = bytes(data[4:8])  # sicherstellen: bytes-Objekt
+            else:  # Fast-Packet
+                seq_id = data[0] & 0xE0
+                frame_index = data[0] & 0x1F
+                buf = self.fp_buffer[seq_id]
 
-            trip_raw_field = self.read_variable_le_uint(trip_raw_field)
-            if trip_raw_field is None:
-                # kein gültiger Wert
-                # self.log unverändert lassen oder auf None setzen, je nach gewünschtem Verhalten
-                self.log = None
-            else:
-                # raw_val ist die aus den vorhandenen Bytes gelesene Zahl
-                # NMEA: Distance Log resolution = 0.1 m
-                meters = trip_raw_field / 10.0
+                if frame_index == 0:
+                    buf["expected"] = data[1]
+                    buf["data"] = bytearray(data[2:])
+                else:
+                    buf["data"].extend(data[1:])
 
-                # Meter -> Nautische Meilen (1 m = 1/1852 NM)
-                nautical_miles = meters * 0.000539957
-                self.tripbuffer.append(nautical_miles)
-                averaged = sum(self.tripbuffer) / len(self.tripbuffer)
-                self.trip = round(averaged, 2)
+                # nur auswerten, wenn vollständige Payload vorhanden
+                if buf["expected"] is not None and len(buf["data"]) >= buf["expected"]:
+                    payload = buf["data"][:buf["expected"]]
+                    del self.fp_buffer[seq_id]
+
+                    raw_log  = self.read_variable_le_uint(payload[1:5])
+                    #raw_trip = self.read_variable_le_uint(payload[5:9])
+
+                    if raw_log is not None:
+                        meters = raw_log / 10.0
+                        nm = meters * 0.000539957
+                        self.logbuffer.append(nm)
+                        self.log = round(sum(self.logbuffer) / len(self.logbuffer), 2)
+                    #if raw_trip is not None:
+                    #    meters = raw_trip / 10.0
+                    #    nm = meters * 0.000539957
+                    #    self.tripbuffer.append(nm)
+                    #    self.trip = round(sum(self.tripbuffer) / len(self.tripbuffer), 2)
 
         else:
             pass  # Unbekannter PGN → ignorieren
