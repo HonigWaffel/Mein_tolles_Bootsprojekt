@@ -155,7 +155,7 @@ class DataParser:
                 #raw_trip = self.read_variable_le_uint(bytes(data[5:9]))
 
                 if raw_log is not None:
-                    meters = raw_log / 100.0
+                    meters = raw_log / 10.0
                     nm = meters #* 0.000539957
                     self.last_log_nm = nm
                     self.logbuffer.append(nm)

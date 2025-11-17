@@ -16,7 +16,8 @@ import math
 import subprocess
 from kivy.uix.popup import Popup
 from kivy.uix.slider import Slider
-import random
+import json
+import os
 
 # =============================================================================
 # HELPER CLASSES
@@ -148,7 +149,10 @@ class BaseView(FloatLayout):
 # =============================================================================
 
 class AnzeigeKonfiguration:
+    CONFIG_PATH = '/home/Indy/Desktop/Master_Code/src/saves/config_saves.json'
+
     def __init__(self):
+        # Defaultwerte
         self.links_oben_anzeige = 'tiefe'
         self.mitte_oben_anzeige = 'speed'
         self.rechts_oben_anzeige = 'pitch'
@@ -158,16 +162,55 @@ class AnzeigeKonfiguration:
         self.links_unten_anzeige = 'wasser_temp'
         self.rechts_unten_anzeige = 'trip'
 
+        # Versuche Config zu laden
+        self.load()
 
-    def update_konfiguration(self, links_oben, mitte_oben, rechts_oben, links_mitte, mitte_mitte, rechts_mitte, links_unten, rechts_unten):
-        self.links_oben_anzeige = links_oben
-        self.mitte_oben_anzeige = mitte_oben
-        self.rechts_oben_anzeige = rechts_oben
-        self.links_mitte_anzeige = links_mitte
-        self.mitte_mitte_anzeige = mitte_mitte
-        self.rechts_mitte_anzeige = rechts_mitte
-        self.links_unten_anzeige = links_unten
-        self.rechts_unten_anzeige = rechts_unten
+    def to_dict(self):
+        return {
+            "links_oben_anzeige": self.links_oben_anzeige,
+            "mitte_oben_anzeige": self.mitte_oben_anzeige,
+            "rechts_oben_anzeige": self.rechts_oben_anzeige,
+            "links_mitte_anzeige": self.links_mitte_anzeige,
+            "mitte_mitte_anzeige": self.mitte_mitte_anzeige,
+            "rechts_mitte_anzeige": self.rechts_mitte_anzeige,
+            "links_unten_anzeige": self.links_unten_anzeige,
+            "rechts_unten_anzeige": self.rechts_unten_anzeige
+        }
+
+    def save(self):
+        os.makedirs(os.path.dirname(self.CONFIG_PATH), exist_ok=True)
+        with open(self.CONFIG_PATH, 'w') as f:
+            json.dump(self.to_dict(), f, indent=4)
+        print("Display-Konfiguration gespeichert.")
+
+    def load(self):
+        if not os.path.exists(self.CONFIG_PATH):
+            return
+        
+        try:
+            with open(self.CONFIG_PATH, 'r') as f:
+                data = json.load(f)
+
+            for key, value in data.items():
+                setattr(self, key, value)
+
+        except Exception as e:
+            return
+
+    def update_konfiguration(self, *args):
+        (
+            self.links_oben_anzeige,
+            self.mitte_oben_anzeige,
+            self.rechts_oben_anzeige,
+            self.links_mitte_anzeige,
+            self.mitte_mitte_anzeige,
+            self.rechts_mitte_anzeige,
+            self.links_unten_anzeige,
+            self.rechts_unten_anzeige
+        ) = args
+
+        # direkt nach jeder Änderung speichern
+        self.save()
 
 # Globale Instanz der Konfiguration
 anzeige_config = AnzeigeKonfiguration()
