@@ -24,6 +24,7 @@ class DataParser:
         self.roll       = 0.0
         self.last_log_nm    = 0.0
         self.last_trip_nm   = 0.0
+        self.sw_trip    = 0.0 # Software Log
 
 
         # Puffer für geglättete Temperatur (rolling average)
@@ -31,6 +32,18 @@ class DataParser:
         # Fast-Packet Buffer (für mehrteilige Nachrichten)
         self.fp_buffer  = defaultdict(lambda: {"expected": None, "data": bytearray()})
     
+            # --- SOFTWARE LOG ---
+        self.last_speed_timestamp = None
+
+        # Glättung für Speed
+        self.speed_buffer = deque(maxlen=10)  # Glättung
+        self.speed_smooth = 0.0
+
+        # Speed/Distance-Historie für Durchschnittsgeschwindigkeit
+        self.speed_history = deque()  # enthält (timestamp, software_log_nm)
+        self.avg_speed_1h = 0.0
+
+
         self.logbuffer  = deque(maxlen=5)
         self.tripbuffer = deque(maxlen=5)
 
@@ -69,6 +82,40 @@ class DataParser:
 
             if self.speed > self.maxspeed:
                 self.maxspeed = self.speed
+
+            # --- SOFTWARE LOG: Speed glätten ---
+            self.speed_buffer.append(self.speed)
+            self.speed_smooth = sum(self.speed_buffer) / len(self.speed_buffer)
+
+            # --- SOFTWARE LOG: Weg integrieren ---
+            now = time.time()
+            if self.last_speed_timestamp is not None:
+                dt = now - self.last_speed_timestamp   # Sekunden
+                self.sw_trip += self.speed_smooth * (dt / 3600.0)
+
+            self.last_speed_timestamp = now
+
+            # --- SOFTWARE LOG: Durchschnittsgeschwindigkeit berechnen ---
+            # Neue Messung speichern
+            self.speed_history.append((now, self.sw_trip))
+
+            # Ältere Daten als 1h entfernen
+            one_hour_ago = now - 3600
+            while self.speed_history and self.speed_history[0][0] < one_hour_ago:
+                self.speed_history.popleft()
+
+            # Durchschnitt berechnen, wenn genügend Daten vorhanden
+            if len(self.speed_history) > 1:
+                t0, d0 = self.speed_history[0]
+                t1, d1 = self.speed_history[-1]
+
+                delta_d = max(0, d1 - d0)   # NM
+                delta_t = t1 - t0           # Sekunden
+
+                if delta_t > 0:
+                    self.avg_speed_1h = round((delta_d / delta_t) * 3600.0, 2)
+                else:
+                    self.avg_speed_1h = 0.0
 
         elif pgn == 128267:  # Depth
             depth_raw   = int.from_bytes(data[1:3], byteorder='little', signed=False)

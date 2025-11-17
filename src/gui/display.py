@@ -40,15 +40,17 @@ class GetData:
         maxspeed = safe_float(getattr(myself.app.parser, 'maxspeed', 0.0))
         wasser_temp = safe_float(getattr(myself.app.parser, 'watertemp', 0.0))
         log = safe_float(getattr(myself.app.parser, 'log', 0.0))
-        trip = safe_float(getattr(myself.app.parser, 'trip', 0.0))
+        trip = safe_float(getattr(myself.app.parser, 'sw_trip', 0.0))
         wind = safe_float(getattr(myself.app.parser, 'wind', 0.0))
         pitch = safe_float(getattr(myself.app.parser, 'pitch', 0.0))
         roll = safe_float(getattr(myself.app.parser, 'roll', 0.0 ))
+        avg = safe_float(getattr(myself.app.parser, 'avg_speed_1h', 0.0 ))
 
         values = {
             'tiefe': lambda: f"{tiefe:.2f} m",
             'speed': lambda: f"{speed:.2f} kn",
             'maxspeed': lambda: f"{maxspeed:.2f} kn",
+            'avg': lambda: f"{avg:.2f} kn",
             'wasser_temp': lambda: f"{wasser_temp:.1f}°C",
             'log': lambda: f"{log:.2f} nm",
             'trip': lambda: f"{trip:.2f} nm",
@@ -67,9 +69,11 @@ class DisplayHelper:
         'tiefe': 'TIEFE',
         'wasser_temp': 'WASSERTEMP',
         'log': 'LOG',
+        'trip' : 'TRIP', 
         'wind': 'WIND',
         'speed': 'STW',
         'maxspeed': 'MAX SPEED',
+        'avg' : 'AVG SPEED',
         'pitch': 'TRIM',
         'roll' : 'HEEL',
         'leer': ''
@@ -149,10 +153,10 @@ class AnzeigeKonfiguration:
         self.mitte_oben_anzeige = 'speed'
         self.rechts_oben_anzeige = 'pitch'
         self.links_mitte_anzeige = 'maxspeed'
-        self.mitte_mitte_anzeige = 'wind'
+        self.mitte_mitte_anzeige = 'avg'
         self.rechts_mitte_anzeige = 'roll'
         self.links_unten_anzeige = 'wasser_temp'
-        self.rechts_unten_anzeige = 'log'
+        self.rechts_unten_anzeige = 'trip'
 
 
     def update_konfiguration(self, links_oben, mitte_oben, rechts_oben, links_mitte, mitte_mitte, rechts_mitte, links_unten, rechts_unten):
@@ -995,9 +999,11 @@ class ConfigView(BaseView):
                 ('Tiefe', 'tiefe'),
                 ('STW', 'speed'),
                 ('Max Speed', 'maxspeed'),
+                ('AVG Speed', 'avg'),
                 ('Wind', 'wind'),
                 ('Wassertemperatur', 'wasser_temp'),
                 ('LOG', 'log'),
+                ('TRIP', 'trip'),
                 ('Trim', 'pitch'),
                 ('Heel', 'roll'),
                 ('--', 'leer')
@@ -1066,8 +1072,9 @@ class ConfigView(BaseView):
                 
                 # Titel für die Anzeige
                 titel_mapping = {
-                    'tiefe': 'Tiefe', 'speed': 'STW', 'maxspeed': 'Max Speed', 'wind': 'Wind',
-                    'wasser_temp': 'Wassertemp', 'log': 'LOG', 'pitch': 'Trim','roll': 'Heel', 'leer': ''
+                    'tiefe': 'Tiefe', 'speed': 'STW', 'maxspeed': 'Max Speed', 'avg': 'AVG Speed',
+                    'wind': 'Wind', 'wasser_temp': 'Wassertemp', 'log': 'LOG', 'trip': 'TRIP',
+                    'pitch': 'Trim','roll': 'Heel', 'leer': ''
                 }
                 titel = titel_mapping.get(display_type, '')
                 
