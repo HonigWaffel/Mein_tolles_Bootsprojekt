@@ -37,6 +37,7 @@ class GetData:
 
         tiefe = safe_float(getattr(myself.app.parser, 'depth', 0.0))
         speed = safe_float(getattr(myself.app.parser, 'speed', 0.0))
+        maxspeed = safe_float(getattr(myself.app.parser, 'maxspeed', 0.0))
         wasser_temp = safe_float(getattr(myself.app.parser, 'watertemp', 0.0))
         log = safe_float(getattr(myself.app.parser, 'log', 0.0))
         trip = safe_float(getattr(myself.app.parser, 'trip', 0.0))
@@ -47,6 +48,7 @@ class GetData:
         values = {
             'tiefe': lambda: f"{tiefe:.2f} m",
             'speed': lambda: f"{speed:.2f} kn",
+            'maxspeed': lambda: f"{maxspeed:.2f} kn",
             'wasser_temp': lambda: f"{wasser_temp:.1f}°C",
             'log': lambda: f"{log:.2f} nm",
             'trip': lambda: f"{trip:.2f} nm",
@@ -67,6 +69,7 @@ class DisplayHelper:
         'log': 'LOG',
         'wind': 'WIND',
         'speed': 'STW',
+        'maxspeed': 'MAX SPEED',
         'pitch': 'TRIM',
         'roll' : 'HEEL',
         'leer': ''
@@ -145,7 +148,7 @@ class AnzeigeKonfiguration:
         self.links_oben_anzeige = 'tiefe'
         self.mitte_oben_anzeige = 'speed'
         self.rechts_oben_anzeige = 'pitch'
-        self.links_mitte_anzeige = 'tiefe'
+        self.links_mitte_anzeige = 'maxspeed'
         self.mitte_mitte_anzeige = 'wind'
         self.rechts_mitte_anzeige = 'roll'
         self.links_unten_anzeige = 'wasser_temp'
@@ -991,6 +994,7 @@ class ConfigView(BaseView):
             options = [
                 ('Tiefe', 'tiefe'),
                 ('STW', 'speed'),
+                ('Max Speed', 'maxspeed'),
                 ('Wind', 'wind'),
                 ('Wassertemperatur', 'wasser_temp'),
                 ('LOG', 'log'),
@@ -1062,7 +1066,7 @@ class ConfigView(BaseView):
                 
                 # Titel für die Anzeige
                 titel_mapping = {
-                    'tiefe': 'Tiefe', 'speed': 'STW', 'wind': 'Wind',
+                    'tiefe': 'Tiefe', 'speed': 'STW', 'maxspeed': 'Max Speed', 'wind': 'Wind',
                     'wasser_temp': 'Wassertemp', 'log': 'LOG', 'pitch': 'Trim','roll': 'Heel', 'leer': ''
                 }
                 titel = titel_mapping.get(display_type, '')

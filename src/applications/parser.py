@@ -15,6 +15,7 @@ class DataParser:
 
         # Aktuelle Werte
         self.speed      = 0.0
+        self.maxspeed   = 0.0
         self.depth      = 0.0
         self.wind       = 0.0
         self.log        = 0.0
@@ -65,6 +66,9 @@ class DataParser:
             speed_raw   = int.from_bytes(data[1:3], byteorder='little', signed=False)
             speed_mps   = speed_raw / 100  # cm/s → m/s
             self.speed  = round(speed_mps * 1.94384, 2)  # → knots
+
+            if self.speed > self.maxspeed:
+                self.maxspeed = self.speed
 
         elif pgn == 128267:  # Depth
             depth_raw   = int.from_bytes(data[1:3], byteorder='little', signed=False)
