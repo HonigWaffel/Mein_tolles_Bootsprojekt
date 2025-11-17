@@ -5,11 +5,13 @@ from collections import deque
 from services import config  # Konfiguration importieren
 from drivers import read_bus
 from collections import defaultdict
+from drivers.write_bus import CANWriter
 
 
 class DataParser:
-    def __init__(self, config):
+    def __init__(self, config, can_writer = None):
         self.use_dummy = config.USE_DUMMY_DATA
+        self.can_writer = can_writer
 
         # Aktuelle Werte
         self.speed      = 0.0
@@ -146,7 +148,14 @@ class DataParser:
                     #    self.trip = round(sum(self.tripbuffer) / len(self.tripbuffer), 2)
 
         else:
-            pass  # Unbekannter PGN → ignorieren
+            # Unbekannter PGN → ignorieren
+            pass
+    
+    def send_night_mode_inactiv(self):
+        self.can_writer.send_message(2, 123451, b'\xFF\xFF\xFF\xFF')
+
+    def send_night_mode_activ(self):
+        self.can_writer.send_message(2, 123452, b'\x01\x01\x01\x01')
         
     def read_variable_le_uint(self, b: bytes):
         """

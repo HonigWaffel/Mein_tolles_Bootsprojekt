@@ -3,30 +3,23 @@ from gui.display            import Schiffsmonitor
 from applications.parser    import DataParser
 from drivers.read_bus       import CANReader
 from drivers.write_bus      import CANWriter
-import logging, sys
-
-logging.basicConfig(
-    level=logging.DEBUG,
-    format="%(asctime)s [%(levelname)s] %(message)s",
-    handlers=[
-        logging.FileHandler("/home/Indy/display_debug.log"),
-        logging.StreamHandler(sys.stdout)
-    ]
-)
-
 
 def main():
-    parser = DataParser(config)
 
+    # Init
+    can_writer = CANWriter(config)
+    parser = DataParser(config, can_writer = can_writer)
+    can_reader = CANReader(config, parser)
+    app = Schiffsmonitor(config, parser)
+
+    # Run
+    # CAN:
     if not config.USE_DUMMY_DATA:
-        can_reader = CANReader(config, parser)
         can_reader.start()
+        can_writer.send_message(2, 123450, b'\x00\x01\x02\x03\x04\x05\x06\x07')
     else:
         parser.start_dummy()
 
-
-
-    app = Schiffsmonitor(config, parser)
     app.run()
 
     parser.stop()

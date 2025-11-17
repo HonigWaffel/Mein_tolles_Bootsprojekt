@@ -866,6 +866,7 @@ class MenuView(BaseView):
 
     def Night_behavior(self, *args):
         self.app.screen_manager.current = 'nightview'
+        self.app.parser.send_night_mode_activ()
 
     def open_helligkeit(self):
         """Öffnet das Helligkeits-Popup"""
@@ -1239,6 +1240,7 @@ class NightView(BaseView):
         # Hintergrund wieder auf weiß setzten
         Window.clearcolor = (1,1,1,1)
         self.app.screen_manager.current = 'homeview'
+        self.app.parser.send_night_mode_inactiv()
 
 # =============================================================================
 # MAIN APP
