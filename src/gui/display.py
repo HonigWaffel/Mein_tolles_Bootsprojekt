@@ -1050,8 +1050,13 @@ class ConfigView(BaseView):
         def open_dropdown(btn):
             dropdown = DropDown(auto_dismiss=True)
 
-            # ScrollView für das Dropdown erstellen
-            scroll_view = ScrollView(size_hint=(1, None), size=(200, 150))
+            # ScrollView für das Dropdown erstellen mit Touch-Unterstützung
+            scroll_view = ScrollView(
+                size_hint=(1, None), 
+                size=(200, 150),
+                do_scroll_x=False,  # Nur vertikal scrollen
+                do_scroll_y=True    # Vertikales Scrollen aktivieren
+            )
             
             # Container für die Buttons
             button_layout = BoxLayout(orientation='vertical', size_hint_y=None)
