@@ -1053,9 +1053,12 @@ class ConfigView(BaseView):
             # ScrollView für das Dropdown erstellen mit Touch-Unterstützung
             scroll_view = ScrollView(
                 size_hint=(1, None), 
-                size=(200, 150),
-                do_scroll_x=False,  # Nur vertikal scrollen
-                do_scroll_y=True    # Vertikales Scrollen aktivieren
+                size=(300, 200),
+                do_scroll_x=False,
+                do_scroll_y=True,
+                scroll_type=['bars', 'content'],  # Zeigt Scrollbars und ermöglicht Content-Scrolling
+                 bar_width=10,  # Breite der Scrollbar
+                scroll_wheel_distance=50  # Scroll-Distanz für Touch
             )
             
             # Container für die Buttons
