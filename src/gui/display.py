@@ -168,7 +168,7 @@ class AnzeigeKonfiguration:
         self.load()
         helligkeit_percent = float(self.helligkeit_anz)
         base_view.set_helligkeit(helligkeit_percent)
-        
+
     def to_dict(self):
         return {
             "links_oben_anzeige": self.links_oben_anzeige,
@@ -514,9 +514,10 @@ class HelligkeitPopup(Popup):
                 if hasattr(view, 'set_helligkeit') and callable(view.set_helligkeit):
                     view.set_helligkeit(helligkeit)
                     
-            self.dismiss()
             anzeige_config.helligkeit_anz = str(helligkeit)
             anzeige_config.save()
+            self.dismiss()
+            
         except Exception as e:
             fehler_popup = Popup(
                 title='Fehler',
