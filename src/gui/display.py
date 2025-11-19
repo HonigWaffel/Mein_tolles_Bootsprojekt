@@ -18,7 +18,7 @@ from kivy.uix.popup import Popup
 from kivy.uix.slider import Slider
 import json
 import os
-#Test
+
 # =============================================================================
 # HELPER CLASSES
 # =============================================================================
@@ -1178,6 +1178,9 @@ class NightView(BaseView):
                                    pos_hint= {'right':1, 'top':0.95}, 
                                    halign = 'right') # Text rechtsbündig)
 
+        # Animation Container
+        self._setup_animation()
+
         # Anzeigebereiche
         self._setup_display_areas()
         
@@ -1188,9 +1191,53 @@ class NightView(BaseView):
 
         # Daten-Update jede Sekunde
         Clock.schedule_interval(self.update_daten, self.app.config_data.UPDATE_INTERVAL_MS/1000)
+
         self.update_uhrzeit()
         self.update_anzeige_titel()
         self.update_anzeigen()
+        self.update_animation()
+
+    def _setup_animation(self):
+        #Setup für die Neigungsanimation
+        self.animation_container = FloatLayout(size_hint=(0.35, 0.35),
+                                              pos_hint={'x': 0.325, 'y': 0})
+        self.add_widget(self.animation_container)
+
+        # Neigungsanzeige Widget
+        self.inclinometer = BoatInclinometer(size_hint=(0.8, 0.8),
+                                           pos_hint={'center_x': 0.5, 'center_y': 0.5})
+        self.animation_container.add_widget(self.inclinometer)
+
+        self._create_number_labels()
+
+        # Zahl-Anzeige des Neigungswinkels - DIREKT ZUM CONTAINER HINZUFÜGEN
+        self.angle_label = Label(text='Heel: 0.0°', font_size=20, color="#000000",
+                                size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.40})
+        self.animation_container.add_widget(self.angle_label)
+
+        self.angle_pitch_label = Label(text='Trim: 0.0°', font_size=20, color="#000000",
+                                      size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.30})
+        self.animation_container.add_widget(self.angle_pitch_label)
+        
+    def _create_number_labels(self):
+        """Erstellt Text-Labels für die Zahlen außerhalb des Kreises"""
+        # Label für 0° - oben in der Mitte
+        self.label_0 = Label(text='0°', font_size=20, color=(0, 0, 0, 1),
+                           size_hint=(None, None), size=(40, 40),
+                           pos_hint={'center_x': 0.507, 'top': 0.95})
+        self.animation_container.add_widget(self.label_0)
+        
+        # Label für 30° - rechts oben
+        self.label_30 = Label(text='30°', font_size=20, color=(0, 0, 0, 1),
+                            size_hint=(None, None), size=(50, 40),
+                            pos_hint={'right': 0.7, 'top': 0.9})
+        self.animation_container.add_widget(self.label_30)
+        
+        # Label für -30° - links oben
+        self.label_minus_30 = Label(text='-30°', font_size=20, color=(0, 0, 0, 1),
+                                  size_hint=(None, None), size=(60, 40),
+                                  pos_hint={'x': 0.3, 'top': 0.9})
+        self.animation_container.add_widget(self.label_minus_30)
 
     def _setup_display_areas(self):
         """Setup für alle Anzeigebereiche"""
@@ -1281,6 +1328,7 @@ class NightView(BaseView):
     def update_daten(self, dt):
         self.update_anzeigen()
         self.update_uhrzeit()
+        self.update_animation()
 
     def update_uhrzeit(self):
         jetzt = datetime.now()
@@ -1289,6 +1337,29 @@ class NightView(BaseView):
 
         self.datum_label.text = datum_text
         self.uhrzeit_label.text = uhrzeit_text
+    
+    def update_animation(self):
+        # Hole die aktuellen Winkel vom Parser
+        try:
+            # Verwende die safe_float Funktion für robuste Typkonvertierung
+            heel_angle = safe_float(getattr(self.app.parser, 'roll', 0.0))
+            pitch_angle = safe_float(getattr(self.app.parser, 'pitch', 0.0))
+            
+            # Aktualisiere die Text-Labels mit den echten Parser-Daten
+            self.angle_label.text = f'Heel: {heel_angle:+.1f}°'
+            self.angle_pitch_label.text = f'Trim: {pitch_angle:+.1f}°'
+            
+            # Aktualisiere die Neigungsanzeige mit dem Roll-Winkel (Heel)
+            self.inclinometer.update_angle(heel_angle)
+            
+        except Exception as e:
+            # Fallback bei Fehler - verwende Standardwerte
+            print(f"Fehler beim Abrufen der Neigungsdaten: {e}")
+            heel_angle = 0.0
+            pitch_angle = 0.0
+            self.angle_label.text = f'Heel: ERR'
+            self.angle_pitch_label.text = f'Trim: ERR'
+            self.inclinometer.update_angle(heel_angle)
     
     def back_to_home(self, *args):
         # Hintergrund wieder auf weiß setzten
