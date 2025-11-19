@@ -358,7 +358,7 @@ class BoatInclinometer(FloatLayout):
         if is_main:
             inner_radius = radius * 0.85
             outer_radius = radius * 1.15
-            Color(0, 0, 0, 1)
+            Color(0.2, 0.2, 0.2, 1)
             line_width = 3
         else:
             inner_radius = radius * 0.92
@@ -382,7 +382,7 @@ class BoatInclinometer(FloatLayout):
         boat_center_y = center_y + radius * 0.1 * math.cos(angle_rad)
         
         # Bootsrumpf als Halbkreis (runde Seite nach UNTEN)
-        Color(0, 0, 0, 1)  # Schwarz für Rumpf
+        Color(0.2, 0.2, 0.2, 1)  # Schwarz für Rumpf
         
         boat_radius = radius * 0.25
         
@@ -677,7 +677,7 @@ class HomeView(BaseView):
         self.animation_container.add_widget(self.angle_label)
 
         self.angle_pitch_label = Label(text='Trim: 0.0°', font_size=20, color="#000000",
-                                      size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.30})
+                                      size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.32})
         self.animation_container.add_widget(self.angle_pitch_label)
         
     def _create_number_labels(self):
@@ -685,19 +685,19 @@ class HomeView(BaseView):
         # Label für 0° - oben in der Mitte
         self.label_0 = Label(text='0°', font_size=20, color=(0, 0, 0, 1),
                            size_hint=(None, None), size=(40, 40),
-                           pos_hint={'center_x': 0.507, 'top': 0.95})
+                           pos_hint={'center_x': 0.507, 'top': 0.97})
         self.animation_container.add_widget(self.label_0)
         
         # Label für 30° - rechts oben
         self.label_30 = Label(text='30°', font_size=20, color=(0, 0, 0, 1),
                             size_hint=(None, None), size=(50, 40),
-                            pos_hint={'right': 0.7, 'top': 0.9})
+                            pos_hint={'right': 0.7, 'top': 0.92})
         self.animation_container.add_widget(self.label_30)
         
         # Label für -30° - links oben
         self.label_minus_30 = Label(text='-30°', font_size=20, color=(0, 0, 0, 1),
                                   size_hint=(None, None), size=(60, 40),
-                                  pos_hint={'x': 0.3, 'top': 0.9})
+                                  pos_hint={'x': 0.3, 'top': 0.92})
         self.animation_container.add_widget(self.label_minus_30)
 
     def _setup_display_areas(self):
@@ -1216,7 +1216,7 @@ class NightView(BaseView):
         self.animation_container.add_widget(self.angle_label)
 
         self.angle_pitch_label = Label(text='Trim: 0.0°', font_size=20, color="#FFFFFF",
-                                      size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.30})
+                                      size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.32})
         self.animation_container.add_widget(self.angle_pitch_label)
         
     def _create_number_labels(self):
