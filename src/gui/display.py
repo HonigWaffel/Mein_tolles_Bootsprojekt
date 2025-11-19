@@ -673,11 +673,11 @@ class HomeView(BaseView):
 
         # Zahl-Anzeige des Neigungswinkels - DIREKT ZUM CONTAINER HINZUFÜGEN
         self.angle_label = Label(text='Heel: 0.0°', font_size=20, color="#000000",
-                                size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.40})
+                                size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.42})
         self.animation_container.add_widget(self.angle_label)
 
         self.angle_pitch_label = Label(text='Trim: 0.0°', font_size=20, color="#000000",
-                                      size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.32})
+                                      size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.34})
         self.animation_container.add_widget(self.angle_pitch_label)
         
     def _create_number_labels(self):
@@ -685,19 +685,19 @@ class HomeView(BaseView):
         # Label für 0° - oben in der Mitte
         self.label_0 = Label(text='0°', font_size=20, color=(0, 0, 0, 1),
                            size_hint=(None, None), size=(40, 40),
-                           pos_hint={'center_x': 0.507, 'top': 0.97})
+                           pos_hint={'center_x': 0.507, 'top': 0.99})
         self.animation_container.add_widget(self.label_0)
         
         # Label für 30° - rechts oben
         self.label_30 = Label(text='30°', font_size=20, color=(0, 0, 0, 1),
                             size_hint=(None, None), size=(50, 40),
-                            pos_hint={'right': 0.7, 'top': 0.92})
+                            pos_hint={'right': 0.7, 'top': 0.94})
         self.animation_container.add_widget(self.label_30)
         
         # Label für -30° - links oben
         self.label_minus_30 = Label(text='-30°', font_size=20, color=(0, 0, 0, 1),
                                   size_hint=(None, None), size=(60, 40),
-                                  pos_hint={'x': 0.3, 'top': 0.92})
+                                  pos_hint={'x': 0.3, 'top': 0.94})
         self.animation_container.add_widget(self.label_minus_30)
 
     def _setup_display_areas(self):
@@ -1212,11 +1212,11 @@ class NightView(BaseView):
 
         # Zahl-Anzeige des Neigungswinkels - DIREKT ZUM CONTAINER HINZUFÜGEN
         self.angle_label = Label(text='Heel: 0.0°', font_size=20, color="#FFFFFF",
-                                size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.40})
+                                size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.42})
         self.animation_container.add_widget(self.angle_label)
 
         self.angle_pitch_label = Label(text='Trim: 0.0°', font_size=20, color="#FFFFFF",
-                                      size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.32})
+                                      size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.34})
         self.animation_container.add_widget(self.angle_pitch_label)
         
     def _create_number_labels(self):
@@ -1224,19 +1224,19 @@ class NightView(BaseView):
         # Label für 0° - oben in der Mitte
         self.label_0 = Label(text='0°', font_size=20, color=(1,1,1,1),
                            size_hint=(None, None), size=(40, 40),
-                           pos_hint={'center_x': 0.507, 'top': 0.97})
+                           pos_hint={'center_x': 0.507, 'top': 0.99})
         self.animation_container.add_widget(self.label_0)
         
         # Label für 30° - rechts oben
         self.label_30 = Label(text='30°', font_size=20, color=(1,1,1,1),
                             size_hint=(None, None), size=(50, 40),
-                            pos_hint={'right': 0.7, 'top': 0.92})
+                            pos_hint={'right': 0.7, 'top': 0.94})
         self.animation_container.add_widget(self.label_30)
         
         # Label für -30° - links oben
         self.label_minus_30 = Label(text='-30°', font_size=20, color=(1,1,1,1),
                                   size_hint=(None, None), size=(60, 40),
-                                  pos_hint={'x': 0.3, 'top': 0.92})
+                                  pos_hint={'x': 0.3, 'top': 0.94})
         self.animation_container.add_widget(self.label_minus_30)
 
     def _setup_display_areas(self):
