@@ -92,9 +92,6 @@ class BaseView(FloatLayout):
         
         # Basisfarbe speichern, für Helligkeit-Skalierung
         self._base_bg_color = background_color
-        if anzeige_config.init:
-            helligkeit_percent = float(anzeige_config.helligkeit_anz)
-            self.set_helligkeit(helligkeit_percent)
 
         # Hintergrundfarbe als Instruction speichern
         with self.canvas.before:
@@ -146,6 +143,7 @@ class BaseView(FloatLayout):
         )
         self.add_widget(label)
         return label
+base_view = BaseView()
 
 # =============================================================================
 # ANZEIGE KONFIGURATION
@@ -164,12 +162,13 @@ class AnzeigeKonfiguration:
         self.rechts_mitte_anzeige = 'roll'
         self.links_unten_anzeige = 'wasser_temp'
         self.rechts_unten_anzeige = 'trip'
-        self.helligkeit_anz = '100'
+        self.helligkeit_anz = '50'
 
         # Versuche Config zu laden
         self.load()
-        self.init = True
-
+        helligkeit_percent = float(self.helligkeit_anz)
+        base_view.set_helligkeit(helligkeit_percent)
+        
     def to_dict(self):
         return {
             "links_oben_anzeige": self.links_oben_anzeige,
