@@ -100,6 +100,8 @@ class BaseView(FloatLayout):
         
         # Rechteck bei Größenänderung aktualisieren
         self.bind(size=self._update_rect, pos=self._update_rect)
+        helligkeit_percent = float(anzeige_config.helligkeit_anz)
+        base_view.set_helligkeit(helligkeit_percent)
     
     def _update_rect(self, instance, value):
         self.rect.pos = instance.pos
