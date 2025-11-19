@@ -92,7 +92,10 @@ class BaseView(FloatLayout):
         
         # Basisfarbe speichern, für Helligkeit-Skalierung
         self._base_bg_color = background_color
-        
+        if anzeige_config.init:
+            helligkeit_percent = float(anzeige_config.helligkeit_anz)
+            self.set_helligkeit(helligkeit_percent)
+
         # Hintergrundfarbe als Instruction speichern
         with self.canvas.before:
             self.bg_color_instruction = Color(*background_color)
@@ -161,9 +164,11 @@ class AnzeigeKonfiguration:
         self.rechts_mitte_anzeige = 'roll'
         self.links_unten_anzeige = 'wasser_temp'
         self.rechts_unten_anzeige = 'trip'
+        self.helligkeit_anz = '100'
 
         # Versuche Config zu laden
         self.load()
+        self.init = True
 
     def to_dict(self):
         return {
@@ -174,7 +179,8 @@ class AnzeigeKonfiguration:
             "mitte_mitte_anzeige": self.mitte_mitte_anzeige,
             "rechts_mitte_anzeige": self.rechts_mitte_anzeige,
             "links_unten_anzeige": self.links_unten_anzeige,
-            "rechts_unten_anzeige": self.rechts_unten_anzeige
+            "rechts_unten_anzeige": self.rechts_unten_anzeige,
+            "helligkeit": self.helligkeit_anz
         }
 
     def save(self):
@@ -510,6 +516,8 @@ class HelligkeitPopup(Popup):
                     view.set_helligkeit(helligkeit)
                     
             self.dismiss()
+            anzeige_config.helligkeit_anz = str(helligkeit)
+            anzeige_config.save()
         except Exception as e:
             fehler_popup = Popup(
                 title='Fehler',
