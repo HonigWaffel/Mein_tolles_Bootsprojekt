@@ -566,19 +566,19 @@ class AnimationView(BaseView):
         # Label für 0° - oben in der Mitte
         self.label_0 = Label(text='0°', font_size=28, color=(0, 0, 0, 1),
                            size_hint=(None, None), size=(40, 40),
-                           pos_hint={'center_x': 0.505, 'top': 0.80})
+                           pos_hint={'center_x': 0.505, 'top': 0.82})
         self.add_widget(self.label_0)
         
         # Label für 30° - rechts oben
         self.label_30 = Label(text='30°', font_size=28, color=(0, 0, 0, 1),
                             size_hint=(None, None), size=(50, 40),
-                            pos_hint={'right': 0.62, 'top': 0.77})
+                            pos_hint={'right': 0.60, 'top': 0.77})
         self.add_widget(self.label_30)
         
         # Label für -30° - links oben
         self.label_minus_30 = Label(text='-30°', font_size=28, color=(0, 0, 0, 1),
                                   size_hint=(None, None), size=(60, 40),
-                                  pos_hint={'x': 0.38, 'top': 0.77})
+                                  pos_hint={'x': 0.40, 'top': 0.77})
         self.add_widget(self.label_minus_30)
 
     def exit_behavior(self, *args):
@@ -869,8 +869,9 @@ class MenuView(BaseView):
         self.dropdown.bind(on_dismiss=self._dropdown_closed)
         options = [
             ('Anzeige Konfiguration', 'Anzeige Konfiguration'),
-            ('Bootsanimation', 'Bootsanimation'),
+            ('Neigungsanzeige', 'Neigungsanzeige'),
             ('Helligkeit', 'Helligkeit'),
+            ('System verlassen', 'System verlassen'),
             ('Neustart', 'Neustart'),
             ('Herunterfahren', 'Herunterfahren')
         ]
@@ -900,8 +901,10 @@ class MenuView(BaseView):
             self.open_helligkeit()
         elif option_id == 'Anzeige Konfiguration':
             self.open_config()
-        elif option_id == 'Bootsanimation':
+        elif option_id == 'Neigungsanzeige':
             self.open_animation()
+        elif option_id == 'System verlassen':
+            self.open_systemclose()
         elif option_id == 'Neustart':
             self.open_reboot()
         elif option_id == 'Herunterfahren':
@@ -922,6 +925,9 @@ class MenuView(BaseView):
         """Öffnet das Helligkeits-Popup"""
         popup = HelligkeitPopup(app=App.get_running_app())
         popup.open()
+
+    def open_systemclose(self):
+        self._show_popup("System verlassen", "Wirklich verlassen?", self._execute_systemclose)
 
     def open_reboot(self):
         self._show_popup("Neustart", "Wirklich neu starten?", self._execute_reboot)
@@ -952,6 +958,9 @@ class MenuView(BaseView):
         confirm_btn.bind(on_press=callback)
         
         popup.open()
+
+    def _execute_systemclose(self, instance):
+        App.get_running_app().stop()
 
     def _execute_shutdown(self, instance):
         subprocess.run(["sudo", "shutdown", "-h", "now"])
