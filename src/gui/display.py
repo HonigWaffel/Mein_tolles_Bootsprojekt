@@ -212,7 +212,6 @@ class AnzeigeKonfiguration:
             self.links_unten_anzeige,
             self.rechts_unten_anzeige
         ) = args
-        
         # direkt nach jeder Änderung speichern
         self.save()
 
