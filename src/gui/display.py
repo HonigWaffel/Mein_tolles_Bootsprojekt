@@ -960,7 +960,8 @@ class MenuView(BaseView):
         popup.open()
 
     def _execute_systemclose(self, instance):
-        App.get_running_app().stop()
+        subprocess.Popen(['lxterminal'])
+        #App.get_running_app().stop()
 
     def _execute_shutdown(self, instance):
         subprocess.run(["sudo", "shutdown", "-h", "now"])
