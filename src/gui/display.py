@@ -186,7 +186,6 @@ class AnzeigeKonfiguration:
         os.makedirs(os.path.dirname(self.CONFIG_PATH), exist_ok=True)
         with open(self.CONFIG_PATH, 'w') as f:
             json.dump(self.to_dict(), f, indent=4)
-        print("Display-Konfiguration gespeichert.")
 
     def load(self):
         if not os.path.exists(self.CONFIG_PATH):
@@ -213,7 +212,6 @@ class AnzeigeKonfiguration:
             self.links_unten_anzeige,
             self.rechts_unten_anzeige
         ) = args
-
         # direkt nach jeder Änderung speichern
         self.save()
 
