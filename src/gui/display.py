@@ -566,19 +566,19 @@ class AnimationView(BaseView):
         # Label für 0° - oben in der Mitte
         self.label_0 = Label(text='0°', font_size=28, color=(0, 0, 0, 1),
                            size_hint=(None, None), size=(40, 40),
-                           pos_hint={'center_x': 0.505, 'top': 0.82})
+                           pos_hint={'center_x': 0.505, 'top': 0.81})
         self.add_widget(self.label_0)
         
         # Label für 30° - rechts oben
         self.label_30 = Label(text='30°', font_size=28, color=(0, 0, 0, 1),
                             size_hint=(None, None), size=(50, 40),
-                            pos_hint={'right': 0.60, 'top': 0.77})
+                            pos_hint={'right': 0.61, 'top': 0.78})
         self.add_widget(self.label_30)
         
         # Label für -30° - links oben
         self.label_minus_30 = Label(text='-30°', font_size=28, color=(0, 0, 0, 1),
                                   size_hint=(None, None), size=(60, 40),
-                                  pos_hint={'x': 0.40, 'top': 0.77})
+                                  pos_hint={'x': 0.39, 'top': 0.78})
         self.add_widget(self.label_minus_30)
 
     def exit_behavior(self, *args):
