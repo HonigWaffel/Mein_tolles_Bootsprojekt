@@ -7,5 +7,5 @@
     "rechts_mitte_anzeige": "roll",
     "links_unten_anzeige": "wasser_temp",
     "rechts_unten_anzeige": "trip",
-    "self.helligkeit_anz" : "50"
+    "self.helligkeit_anz" : "100"
 }

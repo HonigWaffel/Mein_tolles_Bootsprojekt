@@ -162,7 +162,7 @@ class AnzeigeKonfiguration:
         self.rechts_mitte_anzeige = 'roll'
         self.links_unten_anzeige = 'wasser_temp'
         self.rechts_unten_anzeige = 'trip'
-        self.helligkeit_anz = '50'
+        self.helligkeit_anz = '100'
 
         # Versuche Config zu laden
         self.load()
@@ -517,7 +517,7 @@ class HelligkeitPopup(Popup):
             anzeige_config.helligkeit_anz = str(helligkeit)
             anzeige_config.save()
             self.dismiss()
-            
+
         except Exception as e:
             fehler_popup = Popup(
                 title='Fehler',
