@@ -36,7 +36,8 @@ class GetData:
     @staticmethod
     def get_display_value(display_type, myself):
 
-        tiefe = safe_float(getattr(myself.app.parser, 'depth', 0.0))
+        tiefe = safe_float(anzeige_config.helligkeit_anz)
+        #tiefe = safe_float(getattr(myself.app.parser, 'depth', 0.0))
         speed = safe_float(getattr(myself.app.parser, 'speed', 0.0))
         maxspeed = safe_float(getattr(myself.app.parser, 'maxspeed', 0.0))
         wasser_temp = safe_float(getattr(myself.app.parser, 'watertemp', 0.0))
@@ -97,12 +98,14 @@ class BaseView(FloatLayout):
         with self.canvas.before:
             self.bg_color_instruction = Color(*background_color)
             self.rect = Rectangle(size=self.size, pos=self.pos)
-        
+            
         # Rechteck bei Größenänderung aktualisieren
         self.bind(size=self._update_rect, pos=self._update_rect)
-        #helligkeit_percent = float(anzeige_config.helligkeit_anz)
-        #self.set_helligkeit(helligkeit_percent)
-    
+
+        helligkeit_percent = float(anzeige_config.helligkeit_anz)
+        popup = HelligkeitPopup(app=App.get_running_app())
+        popup.schreibe_helligkeit(helligkeit=helligkeit_percent)
+
     def _update_rect(self, instance, value):
         self.rect.pos = instance.pos
         self.rect.size = instance.size
@@ -145,7 +148,6 @@ class BaseView(FloatLayout):
         )
         self.add_widget(label)
         return label
-base_view = BaseView()
 
 # =============================================================================
 # ANZEIGE KONFIGURATION
@@ -164,12 +166,10 @@ class AnzeigeKonfiguration:
         self.rechts_mitte_anzeige = 'roll'
         self.links_unten_anzeige = 'wasser_temp'
         self.rechts_unten_anzeige = 'trip'
-        self.helligkeit_anz = '100'
+        self.helligkeit_anz = '75'
 
         # Versuche Config zu laden
         self.load()
-        helligkeit_percent = float(self.helligkeit_anz)
-        base_view.set_helligkeit(helligkeit_percent)
 
     def to_dict(self):
         return {
@@ -503,6 +503,9 @@ class HelligkeitPopup(Popup):
     def uebernehmen_helligkeit(self, instance):
         """Setzt die Helligkeit des Displays"""
         helligkeit = int(self.helligkeit_slider.value)
+        self.schreibe_helligkeit(helligkeit=helligkeit)
+
+    def schreibe_helligkeit(self, helligkeit):
         try:
             # Liste der Screens, die die Helligkeit unterstützen
             screens_mit_helligkeit = ['homeview', 'menuview', 'configview', 'animationview', 'nightview']
