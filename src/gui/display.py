@@ -102,10 +102,6 @@ class BaseView(FloatLayout):
         # Rechteck bei Größenänderung aktualisieren
         self.bind(size=self._update_rect, pos=self._update_rect)
 
-        helligkeit_percent = float(anzeige_config.helligkeit_anz)
-        popup = HelligkeitPopup(app=App.get_running_app())
-        popup.schreibe_helligkeit(helligkeit=helligkeit_percent)
-
     def _update_rect(self, instance, value):
         self.rect.pos = instance.pos
         self.rect.size = instance.size
@@ -150,6 +146,97 @@ class BaseView(FloatLayout):
         return label
 
 # =============================================================================
+# POPUP CLASSES
+# =============================================================================
+
+class HelligkeitPopup(Popup):
+    def __init__(self, app, **kwargs):
+        super().__init__(**kwargs)
+        self.app = app
+        self.title = 'Helligkeit einstellen'
+        self.size_hint = (0.6, 0.4)
+        self.auto_dismiss = False
+
+        content = BoxLayout(orientation='vertical', spacing=10, padding=10)
+
+        # Helligkeitswert Anzeige
+        self.helligkeit_label = Label(
+            text='',
+            font_size=24,
+            size_hint=(1, 0.3)
+        )
+        content.add_widget(self.helligkeit_label)
+
+        # Schiebebalken für Helligkeit
+        self.helligkeit_slider = Slider(
+            min=0,
+            max=100,
+            step=1,
+            size_hint=(1, 0.3)
+        )
+
+        # Slider auf aktuelle Helligkeit setzen
+        try:
+            homeview = self.app.screen_manager.get_screen('homeview').children[0]
+            if hasattr(homeview, '_current_helligkeit'):
+                self.helligkeit_slider.value = homeview._current_helligkeit
+            else:
+                self.helligkeit_slider.value = 100
+        except Exception:
+            self.helligkeit_slider.value = 100
+
+        self.helligkeit_label.text = f'Helligkeit: {int(self.helligkeit_slider.value)}%'
+        self.helligkeit_slider.bind(value=self.update_helligkeit_label)
+        content.add_widget(self.helligkeit_slider)
+
+        # Buttons wie gehabt
+        button_layout = BoxLayout(orientation='horizontal', spacing=10, size_hint=(1, 0.3))
+        self.uebernehmen_btn = Button(text='Übernehmen', background_color='#33cccc')
+        self.uebernehmen_btn.bind(on_press=self.uebernehmen_helligkeit)
+        button_layout.add_widget(self.uebernehmen_btn)
+
+        self.abbrechen_btn = Button(text='Abbrechen', background_color='#cccccc')
+        self.abbrechen_btn.bind(on_press=self.dismiss)
+        button_layout.add_widget(self.abbrechen_btn)
+
+        content.add_widget(button_layout)
+        self.content = content
+
+        
+    def update_helligkeit_label(self, instance, value):
+        """Aktualisiert die Helligkeits-Anzeige"""
+        self.helligkeit_label.text = f'Helligkeit: {int(value)}%'
+    
+    def uebernehmen_helligkeit(self, instance):
+        """Setzt die Helligkeit des Displays"""
+        helligkeit = int(self.helligkeit_slider.value)
+        self.schreibe_helligkeit(helligkeit=helligkeit)
+
+    def schreibe_helligkeit(self, helligkeit):
+        try:
+            # Liste der Screens, die die Helligkeit unterstützen
+            screens_mit_helligkeit = ['homeview', 'menuview', 'configview', 'animationview', 'nightview']
+
+            for screen_name in screens_mit_helligkeit:
+                screen = self.app.screen_manager.get_screen(screen_name)
+                # child[0] ist die BaseView-Erweiterung
+                view = screen.children[0]
+                if hasattr(view, 'set_helligkeit') and callable(view.set_helligkeit):
+                    view.set_helligkeit(helligkeit)
+                    
+            anzeige_config.helligkeit_anz = str(helligkeit)
+            anzeige_config.save()
+            self.dismiss()
+
+        except Exception as e:
+            fehler_popup = Popup(
+                title='Fehler',
+                content=Label(text=f'Unerwarteter Fehler:\n{str(e)}'),
+                size_hint=(0.6, 0.3)
+            )
+            fehler_popup.open()
+
+# =============================================================================
 # ANZEIGE KONFIGURATION
 # =============================================================================
 
@@ -166,10 +253,13 @@ class AnzeigeKonfiguration:
         self.rechts_mitte_anzeige = 'roll'
         self.links_unten_anzeige = 'wasser_temp'
         self.rechts_unten_anzeige = 'trip'
-        self.helligkeit_anz = '75'
+        self.helligkeit_anz = '50'
 
         # Versuche Config zu laden
         self.load()
+        helligkeit_percent = float(self.helligkeit_anz)
+        popup = HelligkeitPopup(app=App.get_running_app())
+        popup.schreibe_helligkeit(helligkeit=helligkeit_percent)
 
     def to_dict(self):
         return {
@@ -437,97 +527,6 @@ class BoatInclinometer(FloatLayout):
             indicator_x - arrow_size * math.sin(angle_rad + 0.3), indicator_y - arrow_size * math.cos(angle_rad + 0.3)
         ]
         Line(points=arrow_points, close=True, width=2)
-
-# =============================================================================
-# POPUP CLASSES
-# =============================================================================
-
-class HelligkeitPopup(Popup):
-    def __init__(self, app, **kwargs):
-        super().__init__(**kwargs)
-        self.app = app
-        self.title = 'Helligkeit einstellen'
-        self.size_hint = (0.6, 0.4)
-        self.auto_dismiss = False
-
-        content = BoxLayout(orientation='vertical', spacing=10, padding=10)
-
-        # Helligkeitswert Anzeige
-        self.helligkeit_label = Label(
-            text='',
-            font_size=24,
-            size_hint=(1, 0.3)
-        )
-        content.add_widget(self.helligkeit_label)
-
-        # Schiebebalken für Helligkeit
-        self.helligkeit_slider = Slider(
-            min=0,
-            max=100,
-            step=1,
-            size_hint=(1, 0.3)
-        )
-
-        # Slider auf aktuelle Helligkeit setzen
-        try:
-            homeview = self.app.screen_manager.get_screen('homeview').children[0]
-            if hasattr(homeview, '_current_helligkeit'):
-                self.helligkeit_slider.value = homeview._current_helligkeit
-            else:
-                self.helligkeit_slider.value = 100
-        except Exception:
-            self.helligkeit_slider.value = 100
-
-        self.helligkeit_label.text = f'Helligkeit: {int(self.helligkeit_slider.value)}%'
-        self.helligkeit_slider.bind(value=self.update_helligkeit_label)
-        content.add_widget(self.helligkeit_slider)
-
-        # Buttons wie gehabt
-        button_layout = BoxLayout(orientation='horizontal', spacing=10, size_hint=(1, 0.3))
-        self.uebernehmen_btn = Button(text='Übernehmen', background_color='#33cccc')
-        self.uebernehmen_btn.bind(on_press=self.uebernehmen_helligkeit)
-        button_layout.add_widget(self.uebernehmen_btn)
-
-        self.abbrechen_btn = Button(text='Abbrechen', background_color='#cccccc')
-        self.abbrechen_btn.bind(on_press=self.dismiss)
-        button_layout.add_widget(self.abbrechen_btn)
-
-        content.add_widget(button_layout)
-        self.content = content
-
-        
-    def update_helligkeit_label(self, instance, value):
-        """Aktualisiert die Helligkeits-Anzeige"""
-        self.helligkeit_label.text = f'Helligkeit: {int(value)}%'
-    
-    def uebernehmen_helligkeit(self, instance):
-        """Setzt die Helligkeit des Displays"""
-        helligkeit = int(self.helligkeit_slider.value)
-        self.schreibe_helligkeit(helligkeit=helligkeit)
-
-    def schreibe_helligkeit(self, helligkeit):
-        try:
-            # Liste der Screens, die die Helligkeit unterstützen
-            screens_mit_helligkeit = ['homeview', 'menuview', 'configview', 'animationview', 'nightview']
-
-            for screen_name in screens_mit_helligkeit:
-                screen = self.app.screen_manager.get_screen(screen_name)
-                # child[0] ist die BaseView-Erweiterung
-                view = screen.children[0]
-                if hasattr(view, 'set_helligkeit') and callable(view.set_helligkeit):
-                    view.set_helligkeit(helligkeit)
-                    
-            anzeige_config.helligkeit_anz = str(helligkeit)
-            anzeige_config.save()
-            self.dismiss()
-
-        except Exception as e:
-            fehler_popup = Popup(
-                title='Fehler',
-                content=Label(text=f'Unerwarteter Fehler:\n{str(e)}'),
-                size_hint=(0.6, 0.3)
-            )
-            fehler_popup.open()
 
 # =============================================================================
 # VIEW CLASSES
