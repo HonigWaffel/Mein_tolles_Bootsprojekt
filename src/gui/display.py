@@ -36,7 +36,7 @@ class GetData:
     @staticmethod
     def get_display_value(display_type, myself):
 
-        tiefe = safe_float(anzeige_config.helligkeit_anz)
+        tiefe = safe_float(getattr(anzeige_config, 'helligkeit_anz', 0.0))
         #tiefe = safe_float(getattr(myself.app.parser, 'depth', 0.0))
         speed = safe_float(getattr(myself.app.parser, 'speed', 0.0))
         maxspeed = safe_float(getattr(myself.app.parser, 'maxspeed', 0.0))
@@ -144,7 +144,6 @@ class BaseView(FloatLayout):
         )
         self.add_widget(label)
         return label
-base_view = BaseView()
 
 # =============================================================================
 # ANZEIGE KONFIGURATION
@@ -178,7 +177,7 @@ class AnzeigeKonfiguration:
             "rechts_mitte_anzeige": self.rechts_mitte_anzeige,
             "links_unten_anzeige": self.links_unten_anzeige,
             "rechts_unten_anzeige": self.rechts_unten_anzeige,
-            "helligkeit": self.helligkeit_anz
+            "helligkeit_anz": self.helligkeit_anz
         }
 
     def save(self):
@@ -1336,6 +1335,7 @@ class Schiffsmonitor(App):
             screen = Screen(name=name)
             screen.add_widget(view)
             self.screen_manager.add_widget(screen)
+            view.set_helligkeit(safe_float(anzeige_config.helligkeit_anz))
         
         return self.screen_manager
         
