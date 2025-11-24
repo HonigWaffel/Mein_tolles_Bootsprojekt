@@ -5,10 +5,18 @@ import os
 
 class CANReader:
     def __init__(self, config, parser):
+        self.can_restart()
+
         self.channel = config.CAN_CHANNEL
         self.bitrate = config.CAN_BITRATE
         self.parser = parser
         self.running = False
+    
+    def can_restart(interface="can0", bitrate=250000):
+        # Interface ausschalten
+        os.system(f"sudo ip link set {interface} down")
+        # Interface einschalten
+        os.system(f"sudo ip link set {interface} up type can bitrate {bitrate}")
 
     def start(self):
         self.running = True
@@ -16,25 +24,18 @@ class CANReader:
         thread.start()
 
     def _read_loop(self):
-        while not os.path.exists("/sys/class/net/can0"):
-            #print("Warte auf can0...")
+        wait_time = 0
+        while not os.path.exists(f"/sys/class/net/{self.channel}"):
+            if wait_time > 10:
+                return
             time.sleep(1)
+            wait_time += 1
 
         bus = can.interface.Bus(channel=self.channel, bustype='socketcan')
-        #print("can0 bereit, lese Daten...")
-
         while self.running:
             msg = bus.recv(1.0)
             if msg is not None:
                 self._handle_message(msg)
-    """
-        bus = can.interface.Bus(channel=self.channel, bustype='socketcan')
-        while self.running:
-            msg = bus.recv()
-            if msg is not None:
-                self._handle_message(msg)
-            time.sleep(0.01)
-    """
 
     def _handle_message(self, msg):
         # PGN aus der CAN-ID extrahieren

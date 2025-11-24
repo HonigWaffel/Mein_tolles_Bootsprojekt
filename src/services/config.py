@@ -19,3 +19,4 @@ HIDE_CURSOR = True         # Mauszeiger ausblenden
 CAN_ENABLED = True         # True = CAN aktivieren, False = komplett ignorieren
 CAN_CHANNEL = "can0"       # "can0" auf Raspberry Pi
 CAN_BITRATE = 250000       # Standard für NMEA2000
+CAN_SOURCE_ADD = 30        # CAN Quelladresse
