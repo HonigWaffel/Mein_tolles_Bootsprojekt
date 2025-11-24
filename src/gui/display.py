@@ -36,8 +36,7 @@ class GetData:
     @staticmethod
     def get_display_value(display_type, myself):
 
-        tiefe = safe_float(getattr(anzeige_config, 'helligkeit_anz', 0.0))
-        #tiefe = safe_float(getattr(myself.app.parser, 'depth', 0.0))
+        tiefe = safe_float(getattr(myself.app.parser, 'depth', 0.0))
         speed = safe_float(getattr(myself.app.parser, 'speed', 0.0))
         maxspeed = safe_float(getattr(myself.app.parser, 'maxspeed', 0.0))
         wasser_temp = safe_float(getattr(myself.app.parser, 'watertemp', 0.0))
