@@ -5,10 +5,18 @@ import os
 
 class CANReader:
     def __init__(self, config, parser):
+        self.can_restart()
+
         self.channel = config.CAN_CHANNEL
         self.bitrate = config.CAN_BITRATE
         self.parser = parser
         self.running = False
+    
+    def can_restart(interface="can0", bitrate=250000):
+        # Interface ausschalten
+        os.system(f"sudo ip link set {interface} down")
+        # Interface einschalten
+        os.system(f"sudo ip link set {interface} up type can bitrate {bitrate}")
 
     def start(self):
         self.running = True
@@ -19,7 +27,6 @@ class CANReader:
         wait_time = 0
         while not os.path.exists(f"/sys/class/net/{self.channel}"):
             if wait_time > 10:
-                print(f"Kein {self.channel} gefunden, CAN deaktiviert.")
                 return
             time.sleep(1)
             wait_time += 1

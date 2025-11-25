@@ -92,15 +92,15 @@ class BaseView(FloatLayout):
         
         # Basisfarbe speichern, für Helligkeit-Skalierung
         self._base_bg_color = background_color
-        
+
         # Hintergrundfarbe als Instruction speichern
         with self.canvas.before:
             self.bg_color_instruction = Color(*background_color)
             self.rect = Rectangle(size=self.size, pos=self.pos)
-        
+            
         # Rechteck bei Größenänderung aktualisieren
         self.bind(size=self._update_rect, pos=self._update_rect)
-    
+
     def _update_rect(self, instance, value):
         self.rect.pos = instance.pos
         self.rect.size = instance.size
@@ -161,6 +161,7 @@ class AnzeigeKonfiguration:
         self.rechts_mitte_anzeige = 'roll'
         self.links_unten_anzeige = 'wasser_temp'
         self.rechts_unten_anzeige = 'trip'
+        self.helligkeit_anz = '50'
 
         # Versuche Config zu laden
         self.load()
@@ -174,14 +175,14 @@ class AnzeigeKonfiguration:
             "mitte_mitte_anzeige": self.mitte_mitte_anzeige,
             "rechts_mitte_anzeige": self.rechts_mitte_anzeige,
             "links_unten_anzeige": self.links_unten_anzeige,
-            "rechts_unten_anzeige": self.rechts_unten_anzeige
+            "rechts_unten_anzeige": self.rechts_unten_anzeige,
+            "helligkeit_anz": self.helligkeit_anz
         }
 
     def save(self):
         os.makedirs(os.path.dirname(self.CONFIG_PATH), exist_ok=True)
         with open(self.CONFIG_PATH, 'w') as f:
             json.dump(self.to_dict(), f, indent=4)
-        print("Display-Konfiguration gespeichert.")
 
     def load(self):
         if not os.path.exists(self.CONFIG_PATH):
@@ -208,7 +209,6 @@ class AnzeigeKonfiguration:
             self.links_unten_anzeige,
             self.rechts_unten_anzeige
         ) = args
-
         # direkt nach jeder Änderung speichern
         self.save()
 
@@ -498,6 +498,9 @@ class HelligkeitPopup(Popup):
     def uebernehmen_helligkeit(self, instance):
         """Setzt die Helligkeit des Displays"""
         helligkeit = int(self.helligkeit_slider.value)
+        self.schreibe_helligkeit(helligkeit=helligkeit)
+
+    def schreibe_helligkeit(self, helligkeit):
         try:
             # Liste der Screens, die die Helligkeit unterstützen
             screens_mit_helligkeit = ['homeview', 'menuview', 'configview', 'animationview', 'nightview']
@@ -509,7 +512,10 @@ class HelligkeitPopup(Popup):
                 if hasattr(view, 'set_helligkeit') and callable(view.set_helligkeit):
                     view.set_helligkeit(helligkeit)
                     
+            anzeige_config.helligkeit_anz = str(helligkeit)
+            anzeige_config.save()
             self.dismiss()
+
         except Exception as e:
             fehler_popup = Popup(
                 title='Fehler',
@@ -1409,6 +1415,7 @@ class Schiffsmonitor(App):
             screen = Screen(name=name)
             screen.add_widget(view)
             self.screen_manager.add_widget(screen)
+            view.set_helligkeit(safe_float(anzeige_config.helligkeit_anz))
         
         return self.screen_manager
         
