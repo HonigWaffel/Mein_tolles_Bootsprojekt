@@ -874,12 +874,12 @@ class MenuView(BaseView):
         self.dropdown = DropDown(auto_dismiss = True)
         self.dropdown.bind(on_dismiss=self._dropdown_closed)
         options = [
-            ('Anzeige Konfiguration', 'Anzeige Konfiguration'),
-            ('Neigungsanzeige', 'Clinometer'),
-            ('Helligkeit', 'Helligkeit'),
-            ('System verlassen', 'System verlassen'),
-            ('Neustart', 'Neustart'),
-            ('Herunterfahren', 'Herunterfahren')
+            ('Display configuration', 'Anzeige Konfiguration'),
+            ('Clinometer', 'Neigungsanzeige'),
+            ('Brightness', 'Helligkeit'),
+            ('Quit system', 'System verlassen'),
+            ('Restart', 'Neustart'),
+            ('Shutdown', 'Herunterfahren')
         ]
         for text, option_id in options:
             btn = Button(
@@ -1026,18 +1026,18 @@ class ConfigView(BaseView):
     def _create_display_areas(self):
         """Erstellt alle Anzeigebereiche"""
         # Obere Reihe
-        self._create_display_area('links_oben', 'Display top left', self.anzeige_layout_oben)
-        self._create_display_area('mitte_oben', 'Display top middle', self.anzeige_layout_oben)
-        self._create_display_area('rechts_oben', 'Anzeige top right', self.anzeige_layout_oben)
+        self._create_display_area('links_oben', 'display top left', self.anzeige_layout_oben)
+        self._create_display_area('mitte_oben', 'display top middle', self.anzeige_layout_oben)
+        self._create_display_area('rechts_oben', 'display top right', self.anzeige_layout_oben)
         
         # Mittlere Reihe
-        self._create_display_area('links_mitte', 'Display middle left', self.anzeige_layout_mitte)
-        self._create_display_area('mitte_mitte', 'Display middle centre', self.anzeige_layout_mitte)
-        self._create_display_area('rechts_mitte', 'Display middle right', self.anzeige_layout_mitte)
+        self._create_display_area('links_mitte', 'display middle left', self.anzeige_layout_mitte)
+        self._create_display_area('mitte_mitte', 'display middle centre', self.anzeige_layout_mitte)
+        self._create_display_area('rechts_mitte', 'display middle right', self.anzeige_layout_mitte)
         
         # Untere Reihe
-        self._create_display_area('links_unten', 'Display bottom left', self.anzeige_layout_unten)
-        self._create_display_area('rechts_unten', 'Display bottom right', self.anzeige_layout_unten)
+        self._create_display_area('links_unten', 'display bottom left', self.anzeige_layout_unten)
+        self._create_display_area('rechts_unten', 'display bottom right', self.anzeige_layout_unten)
 
     def _create_display_area(self, area_id, title, parent_layout):
         container = BoxLayout(orientation='vertical', size_hint=(0.3, 1), spacing=2)
@@ -1046,7 +1046,7 @@ class ConfigView(BaseView):
         label = Label(text=title, font_size=20, color='#000000', size_hint=(1, 0.01))
         container.add_widget(label)
 
-        main_button = Button(text='Select', size_hint=(1, 0.01), background_color='#33cccc')
+        main_button = Button(text='select', size_hint=(1, 0.01), background_color='#33cccc')
         container.add_widget(main_button)
 
         anzeige = Label(text=f'Tiefe: 0.0', font_size=24, color='#006666', size_hint=(1, 0.01))
