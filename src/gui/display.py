@@ -16,6 +16,7 @@ import math
 import subprocess
 from kivy.uix.popup import Popup
 from kivy.uix.slider import Slider
+from kivy.uix.scrollview import ScrollView
 import json
 import os
 
@@ -1054,6 +1055,22 @@ class ConfigView(BaseView):
 
         def open_dropdown(btn):
             dropdown = DropDown(auto_dismiss=True)
+
+            # ScrollView für das Dropdown erstellen mit Touch-Unterstützung
+            scroll_view = ScrollView(
+                size_hint=(1, None), 
+                size=(300, 200),
+                do_scroll_x=False,
+                do_scroll_y=True,
+                scroll_type=['bars', 'content'],  # Zeigt Scrollbars und ermöglicht Content-Scrolling
+                 bar_width=10,  # Breite der Scrollbar
+                scroll_wheel_distance=50  # Scroll-Distanz für Touch
+            )
+            
+            # Container für die Buttons
+            button_layout = BoxLayout(orientation='vertical', size_hint_y=None)
+            button_layout.bind(minimum_height=button_layout.setter('height'))
+
             options = [
                 ('Tiefe', 'tiefe'),
                 ('STW', 'speed'),
@@ -1072,6 +1089,11 @@ class ConfigView(BaseView):
                 # Übergabe des Dropdowns direkt an die Auswahlfunktion
                 b.bind(on_release=lambda b, opt=opt_id: self.bereich_auswahl(area_id, b, opt, dropdown))
                 dropdown.add_widget(b)
+
+            # ScrollView mit Buttons füllen
+            scroll_view.add_widget(button_layout)
+            # ScrollView zum Dropdown hinzufügen
+            dropdown.add_widget(scroll_view)
             dropdown.open(btn)
 
         main_button.bind(on_release=open_dropdown)
