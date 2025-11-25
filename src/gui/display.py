@@ -1019,6 +1019,10 @@ class ConfigView(BaseView):
         # Speichern-Button
         self.create_button('SAVE & EXIT', (0.4, 0.08), 
                          {'center_x': 0.5, 'bottom': 0.2}, self.save_konfiguration)
+        
+        # Cancel-Button
+        self.create_button('CANCEL', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
+                         self.cancel)
 
         # Standardwerte setzen
         self._init_current_values()
@@ -1102,6 +1106,9 @@ class ConfigView(BaseView):
         main_button.text = button.text
         setattr(self, f'aktuelle_{bereich}_anzeige', option_id)
         dropdown.dismiss()
+
+    def cancel(self, *args):
+        self.app.screen_manager.current = 'homeview'
 
     def save_konfiguration(self, instance):
 
