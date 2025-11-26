@@ -17,7 +17,8 @@ class DataParser:
         self.speed      = 0.0
         self.maxspeed   = 0.0
         self.depth      = 0.0
-        self.wind       = 0.0
+        self.ap_wind_speed = 0.0
+        self.ap_wind_dir   = 0.0
         self.log        = 0.0
         self.watertemp  = 0.0   # <-- hinzugefügt
         self.pitch      = 0.0
@@ -70,7 +71,6 @@ class DataParser:
         """Erzeuge Zufallswerte für Test"""
         self.speed = round(random.uniform(0, 25), 2)   # 0-25 kn
         self.depth = round(random.uniform(0, 100), 2)  # 0-100 m
-        self.wind  = round(random.uniform(0, 25), 2)
         self.log   = round(random.uniform(0, 100),2)
 
     def update_from_can(self, pgn, data):
@@ -197,6 +197,16 @@ class DataParser:
                     #    nm = meters * 0.000539957
                     #    self.tripbuffer.append(nm)
                     #    self.trip = round(sum(self.tripbuffer) / len(self.tripbuffer), 2)
+
+        elif pgn == 130306: # appearend Wind
+            wind_speed_raw  = int.from_bytes(data[0:2], byteorder='little', signed=False)
+            wind_dir_raw    = int.from_bytes(data[2:4], byteorder='little', signed=False)
+
+            # ---- Umrechnung ----
+            # 1 m/s = 1.94384 Knoten
+            self.ap_wind_speed = round(((wind_speed_raw * 0.01) * 1.94384),2)    # in Knoten
+            # Richtung: 0.01° → Grad
+            self.ap_wind_dir = round((wind_dir_raw * 0.01), 1)                   # in Grad
 
         else:
             # Unbekannter PGN → ignorieren
