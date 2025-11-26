@@ -42,7 +42,8 @@ class GetData:
         wasser_temp = safe_float(getattr(myself.app.parser, 'watertemp', 0.0))
         log = safe_float(getattr(myself.app.parser, 'log', 0.0))
         trip = safe_float(getattr(myself.app.parser, 'sw_trip', 0.0))
-        wind = safe_float(getattr(myself.app.parser, 'wind', 0.0))
+        wind_speed = safe_float(getattr(myself.app.parser, 'ap_wind_speed', 0.0))
+        wind_dir = safe_float(getattr(myself.app.parser, 'ap_wind_dir', 0.0))
         pitch = safe_float(getattr(myself.app.parser, 'pitch', 0.0))
         roll = safe_float(getattr(myself.app.parser, 'roll', 0.0 ))
         avg = safe_float(getattr(myself.app.parser, 'avg_speed_1h', 0.0 ))
@@ -55,7 +56,8 @@ class GetData:
             'wasser_temp': lambda: f"{wasser_temp:.1f}°C",
             'log': lambda: f"{log:.2f} nm",
             'trip': lambda: f"{trip:.2f} nm",
-            'wind': lambda: f"{wind:.2f} kn",
+            'wind_speed': lambda: f"{wind_speed:.2f} kn",
+            'wind_dir': lambda: f"{wind_dir:.1f} °",
             'pitch': lambda: f"{pitch:.1f} °",
             'roll': lambda: f"{roll:.1f} °",
             'leer': lambda: ''
@@ -71,7 +73,8 @@ class DisplayHelper:
         'wasser_temp': 'WASSERTEMP',
         'log': 'LOG',
         'trip' : 'TRIP', 
-        'wind': 'WIND',
+        'wind_speed': 'WIND SPEED',
+        'wind_dir': 'WIND DIR',
         'speed': 'STW',
         'maxspeed': 'MAX SPEED',
         'avg' : 'AVG SPEED',
@@ -1049,7 +1052,8 @@ class ConfigView(BaseView):
                 ('STW', 'speed'),
                 ('Max Speed', 'maxspeed'),
                 ('AVG Speed', 'avg'),
-                ('Wind', 'wind'),
+                ('Windspeed', 'wind_speed'),
+                ('Winddirection', 'wind_dir'),
                 ('Wassertemperatur', 'wasser_temp'),
                 ('LOG', 'log'),
                 ('TRIP', 'trip'),
@@ -1122,8 +1126,8 @@ class ConfigView(BaseView):
                 # Titel für die Anzeige
                 titel_mapping = {
                     'tiefe': 'Tiefe', 'speed': 'STW', 'maxspeed': 'Max Speed', 'avg': 'AVG Speed',
-                    'wind': 'Wind', 'wasser_temp': 'Wassertemp', 'log': 'LOG', 'trip': 'TRIP',
-                    'pitch': 'Trim','roll': 'Heel', 'leer': ''
+                    'wind_speed': 'Wind Speed','wind_dir': 'Wind Direction', 'wasser_temp': 'Wassertemp', 
+                    'log': 'LOG', 'trip': 'TRIP', 'pitch': 'Trim','roll': 'Heel', 'leer': ''
                 }
                 titel = titel_mapping.get(display_type, '')
                 
