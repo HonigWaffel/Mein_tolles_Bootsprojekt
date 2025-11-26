@@ -69,8 +69,8 @@ class DisplayHelper:
     """Hilfsklasse für Anzeige-Funktionalität"""
     
     TITEL_MAPPING = {
-        'tiefe': 'TIEFE',
-        'wasser_temp': 'WASSERTEMP',
+        'tiefe': 'DEPTH',
+        'wasser_temp': 'WATERTEMP',
         'log': 'LOG',
         'trip' : 'TRIP', 
         'wind_speed': 'WIND SPEED',
@@ -164,7 +164,7 @@ class AnzeigeKonfiguration:
         self.rechts_mitte_anzeige = 'roll'
         self.links_unten_anzeige = 'wasser_temp'
         self.rechts_unten_anzeige = 'trip'
-        self.helligkeit_anz = '50'
+        self.helligkeit_anz = '100'
 
         # Versuche Config zu laden
         self.load()
@@ -243,7 +243,8 @@ class BoatInclinometer(FloatLayout):
             self._draw_water_area(center_x, center_y, radius)
             
             # Kreis zeichnen
-            Color(0.8, 0.8, 0.8, 1)  # Hellgrau für Kreis
+            factor = safe_float(anzeige_config.helligkeit_anz)/100.0
+            Color(0.8*factor, 0.8*factor, 0.8*factor, 1*factor)  # Hellgrau für Kreis
             Line(circle=(center_x, center_y, radius), width=2)
             
             # Farbbereiche für die Skala
@@ -260,7 +261,8 @@ class BoatInclinometer(FloatLayout):
 
     def _draw_water_area(self, center_x, center_y, radius):
         """Zeichnet den Wasserbereich als ausgefüllten Halbkreis UNTEN"""
-        Color(0.6, 0.8, 1.0, 0.6)  # Hellblau
+        factor = safe_float(anzeige_config.helligkeit_anz)/100.0
+        Color(0.6*factor, 0.8*factor, 1.0*factor, 0.6*factor)  # Hellblau
         
         # OBEREN Halbkreis ausfüllen (von 90° bis 270°) - das ist die UNTERE Hälfte
         points = []
@@ -292,7 +294,8 @@ class BoatInclinometer(FloatLayout):
         
         # Gefüllte Form zeichnen mit vielen Dreiecken vom Mittelpunkt aus
         for i in range(2, len(points)-2, 2):
-            Color(0.6, 0.8, 1.0, 0.6)  # Hellblau
+            factor = safe_float(anzeige_config.helligkeit_anz)/100.0
+            Color(0.6*factor, 0.8*factor, 1.0*factor, 0.6*factor)  # Hellblau
             from kivy.graphics import Triangle
             Triangle(points=[
                 center_x, center_y,  # Mittelpunkt
@@ -361,7 +364,7 @@ class BoatInclinometer(FloatLayout):
         if is_main:
             inner_radius = radius * 0.85
             outer_radius = radius * 1.15
-            Color(0, 0, 0, 1)
+            Color(0.2, 0.2, 0.2, 1)
             line_width = 3
         else:
             inner_radius = radius * 0.92
@@ -385,7 +388,7 @@ class BoatInclinometer(FloatLayout):
         boat_center_y = center_y + radius * 0.1 * math.cos(angle_rad)
         
         # Bootsrumpf als Halbkreis (runde Seite nach UNTEN)
-        Color(0, 0, 0, 1)  # Schwarz für Rumpf
+        Color(0.2, 0.2, 0.2, 1)  # Schwarz für Rumpf
         
         boat_radius = radius * 0.25
         
@@ -444,7 +447,7 @@ class HelligkeitPopup(Popup):
     def __init__(self, app, **kwargs):
         super().__init__(**kwargs)
         self.app = app
-        self.title = 'Helligkeit einstellen'
+        self.title = 'Adjust brightness'
         self.size_hint = (0.6, 0.4)
         self.auto_dismiss = False
 
@@ -460,7 +463,7 @@ class HelligkeitPopup(Popup):
 
         # Schiebebalken für Helligkeit
         self.helligkeit_slider = Slider(
-            min=0,
+            min=5,
             max=100,
             step=1,
             size_hint=(1, 0.3)
@@ -476,17 +479,17 @@ class HelligkeitPopup(Popup):
         except Exception:
             self.helligkeit_slider.value = 100
 
-        self.helligkeit_label.text = f'Helligkeit: {int(self.helligkeit_slider.value)}%'
+        self.helligkeit_label.text = f'Brightness level: {int(self.helligkeit_slider.value)}%'
         self.helligkeit_slider.bind(value=self.update_helligkeit_label)
         content.add_widget(self.helligkeit_slider)
 
         # Buttons wie gehabt
         button_layout = BoxLayout(orientation='horizontal', spacing=10, size_hint=(1, 0.3))
-        self.uebernehmen_btn = Button(text='Übernehmen', background_color='#33cccc')
+        self.uebernehmen_btn = Button(text='Save', background_color='#33cccc')
         self.uebernehmen_btn.bind(on_press=self.uebernehmen_helligkeit)
         button_layout.add_widget(self.uebernehmen_btn)
 
-        self.abbrechen_btn = Button(text='Abbrechen', background_color='#cccccc')
+        self.abbrechen_btn = Button(text='Cancel', background_color='#cccccc')
         self.abbrechen_btn.bind(on_press=self.dismiss)
         button_layout.add_widget(self.abbrechen_btn)
 
@@ -496,7 +499,7 @@ class HelligkeitPopup(Popup):
         
     def update_helligkeit_label(self, instance, value):
         """Aktualisiert die Helligkeits-Anzeige"""
-        self.helligkeit_label.text = f'Helligkeit: {int(value)}%'
+        self.helligkeit_label.text = f'Brightness level: {int(value)}%'
     
     def uebernehmen_helligkeit(self, instance):
         """Setzt die Helligkeit des Displays"""
@@ -522,7 +525,7 @@ class HelligkeitPopup(Popup):
         except Exception as e:
             fehler_popup = Popup(
                 title='Fehler',
-                content=Label(text=f'Unerwarteter Fehler:\n{str(e)}'),
+                content=Label(text=f'unexpected error:\n{str(e)}'),
                 size_hint=(0.6, 0.3)
             )
             fehler_popup.open()
@@ -538,7 +541,7 @@ class AnimationView(BaseView):
         self._setup_ui()
 
     def _setup_ui(self):
-        self.animation_label = self.create_label('NEIGUNGSANZEIGE', 40, "#000000", 
+        self.animation_label = self.create_label('CLINOMETER', 40, "#000000", 
                                                (1, 0.1), {'top': 1})
 
         # Container für die Neigungsanzeige
@@ -564,7 +567,7 @@ class AnimationView(BaseView):
         self.inclinometer_container.add_widget(self.angle_pitch_label)
 
         # Exit Button
-        self.create_button('ZURÜCK', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
+        self.create_button('EXIT', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
                          self.exit_behavior)
 
         # Timer für Animation-Updates
@@ -575,19 +578,19 @@ class AnimationView(BaseView):
         # Label für 0° - oben in der Mitte
         self.label_0 = Label(text='0°', font_size=28, color=(0, 0, 0, 1),
                            size_hint=(None, None), size=(40, 40),
-                           pos_hint={'center_x': 0.505, 'top': 0.80})
+                           pos_hint={'center_x': 0.505, 'top': 0.81})
         self.add_widget(self.label_0)
         
         # Label für 30° - rechts oben
         self.label_30 = Label(text='30°', font_size=28, color=(0, 0, 0, 1),
                             size_hint=(None, None), size=(50, 40),
-                            pos_hint={'right': 0.62, 'top': 0.77})
+                            pos_hint={'right': 0.61, 'top': 0.78})
         self.add_widget(self.label_30)
         
         # Label für -30° - links oben
         self.label_minus_30 = Label(text='-30°', font_size=28, color=(0, 0, 0, 1),
                                   size_hint=(None, None), size=(60, 40),
-                                  pos_hint={'x': 0.38, 'top': 0.77})
+                                  pos_hint={'x': 0.39, 'top': 0.78})
         self.add_widget(self.label_minus_30)
 
     def exit_behavior(self, *args):
@@ -631,7 +634,7 @@ class HomeView(BaseView):
         ))
         
         # Überschrift
-        self.create_label('BOOTSDATEN', 40, "#000000", (1, 0.1), {'top': 1})
+        self.create_label('BOAT DATA', 40, "#000000", (1, 0.1), {'top': 1})
 
         # Anzeige von Datum und Uhrzeit
         self.datum_label = self.create_label(text='',
@@ -656,7 +659,7 @@ class HomeView(BaseView):
         self._setup_display_areas()
 
         # Menü Button
-        self.create_button('MENÜ', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
+        self.create_button('MENU', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
                          self.button_behavior)
 
         # Daten-Update jede Sekunde
@@ -682,11 +685,11 @@ class HomeView(BaseView):
 
         # Zahl-Anzeige des Neigungswinkels - DIREKT ZUM CONTAINER HINZUFÜGEN
         self.angle_label = Label(text='Heel: 0.0°', font_size=20, color="#000000",
-                                size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.40})
+                                size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.42})
         self.animation_container.add_widget(self.angle_label)
 
         self.angle_pitch_label = Label(text='Trim: 0.0°', font_size=20, color="#000000",
-                                      size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.30})
+                                      size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.34})
         self.animation_container.add_widget(self.angle_pitch_label)
         
     def _create_number_labels(self):
@@ -694,19 +697,19 @@ class HomeView(BaseView):
         # Label für 0° - oben in der Mitte
         self.label_0 = Label(text='0°', font_size=20, color=(0, 0, 0, 1),
                            size_hint=(None, None), size=(40, 40),
-                           pos_hint={'center_x': 0.507, 'top': 0.95})
+                           pos_hint={'center_x': 0.507, 'top': 0.99})
         self.animation_container.add_widget(self.label_0)
         
         # Label für 30° - rechts oben
         self.label_30 = Label(text='30°', font_size=20, color=(0, 0, 0, 1),
                             size_hint=(None, None), size=(50, 40),
-                            pos_hint={'right': 0.7, 'top': 0.9})
+                            pos_hint={'right': 0.7, 'top': 0.94})
         self.animation_container.add_widget(self.label_30)
         
         # Label für -30° - links oben
         self.label_minus_30 = Label(text='-30°', font_size=20, color=(0, 0, 0, 1),
                                   size_hint=(None, None), size=(60, 40),
-                                  pos_hint={'x': 0.3, 'top': 0.9})
+                                  pos_hint={'x': 0.3, 'top': 0.94})
         self.animation_container.add_widget(self.label_minus_30)
 
     def _setup_display_areas(self):
@@ -829,7 +832,7 @@ class HomeView(BaseView):
             
         except Exception as e:
             # Fallback bei Fehler - verwende Standardwerte
-            print(f"Fehler beim Abrufen der Neigungsdaten: {e}")
+            print(f"Error for getting clinometer data: {e}")
             heel_angle = 0.0
             pitch_angle = 0.0
             self.angle_label.text = f'Heel: ERR'
@@ -848,7 +851,7 @@ class MenuView(BaseView):
     def _setup_ui(self):
         
         # Menü-Überschrift
-        self.create_label('MENÜ', 40, "#000000", (1, 0.1), {'top': 1})
+        self.create_label('MENU', 40, "#000000", (1, 0.1), {'top': 1})
 
         # Dropdown-Menü Bereich
         self.dropdown_layout = BoxLayout(orientation='vertical',
@@ -858,7 +861,7 @@ class MenuView(BaseView):
         self.add_widget(self.dropdown_layout)
 
         # Haupt-Button für Dropdown
-        self.main_dropdown_button = Button(text='Einstellungen',
+        self.main_dropdown_button = Button(text='Settings',
                                         size_hint=(1, 0.3),
                                         bold=True,
                                         background_color=(0.2, 0.8, 0.8, 1))
@@ -868,7 +871,7 @@ class MenuView(BaseView):
         # Exit-Button
         self.create_button('EXIT', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
                          self.back_home)
-        self.create_button('Nachtmodus', (0.15, 0.08), {'left': 1, 'bottom': 1}, 
+        self.create_button('NIGHT MODE', (0.15, 0.08), {'left': 1, 'bottom': 1}, 
                          self.Night_behavior)
         
     def open_dropdown(self, instance):
@@ -877,11 +880,12 @@ class MenuView(BaseView):
         self.dropdown = DropDown(auto_dismiss = True)
         self.dropdown.bind(on_dismiss=self._dropdown_closed)
         options = [
-            ('Anzeige Konfiguration', 'Anzeige Konfiguration'),
-            ('Bootsanimation', 'Bootsanimation'),
-            ('Helligkeit', 'Helligkeit'),
-            ('Neustart', 'Neustart'),
-            ('Herunterfahren', 'Herunterfahren')
+            ('Display configuration', 'Anzeige Konfiguration'),
+            ('Clinometer', 'Neigungsanzeige'),
+            ('Brightness', 'Helligkeit'),
+            ('Quit system', 'System verlassen'),
+            ('Restart', 'Neustart'),
+            ('Shutdown', 'Herunterfahren')
         ]
         for text, option_id in options:
             btn = Button(
@@ -909,8 +913,10 @@ class MenuView(BaseView):
             self.open_helligkeit()
         elif option_id == 'Anzeige Konfiguration':
             self.open_config()
-        elif option_id == 'Bootsanimation':
+        elif option_id == 'Neigungsanzeige':
             self.open_animation()
+        elif option_id == 'System verlassen':
+            self.open_systemclose()
         elif option_id == 'Neustart':
             self.open_reboot()
         elif option_id == 'Herunterfahren':
@@ -932,19 +938,22 @@ class MenuView(BaseView):
         popup = HelligkeitPopup(app=App.get_running_app())
         popup.open()
 
+    def open_systemclose(self):
+        self._show_popup("Quit system", "Sure to quit?", self._execute_systemclose)
+
     def open_reboot(self):
-        self._show_popup("Neustart", "Wirklich neu starten?", self._execute_reboot)
+        self._show_popup("Restart", "Sure to restart?", self._execute_reboot)
 
     def open_shutdown(self):
-        self._show_popup("Herunterfahren", "Wirklich herunterfahren?", self._execute_shutdown)
+        self._show_popup("Shutdown", "Sure to shutdown?", self._execute_shutdown)
 
     def _show_popup(self, title, message, callback):
         content = BoxLayout(orientation='vertical', spacing=10)
         
         btn_layout = BoxLayout(orientation='horizontal', spacing=10, size_hint=(1, 0.4))
         
-        cancel_btn = Button(text='Abbrechen')
-        confirm_btn = Button(text='Bestätigen')
+        cancel_btn = Button(text='Cancel')
+        confirm_btn = Button(text='Confirm')
         
         popup = Popup(
             title=title,
@@ -961,6 +970,10 @@ class MenuView(BaseView):
         confirm_btn.bind(on_press=callback)
         
         popup.open()
+
+    def _execute_systemclose(self, instance):
+        subprocess.Popen(['lxterminal'])
+        #App.get_running_app().stop()
 
     def _execute_shutdown(self, instance):
         subprocess.run(["sudo", "shutdown", "-h", "now"])
@@ -982,7 +995,7 @@ class ConfigView(BaseView):
         self._setup_ui()
 
     def _setup_ui(self):
-        self.create_label('ANZEIGE KONFIGURATION', 40, "#000000", (1, 0.1), {'top': 1})
+        self.create_label('DISPLAY CONFIGURATION', 40, "#000000", (1, 0.1), {'top': 1})
 
         # Haupt-Layouts
         self.anzeige_layout_oben = BoxLayout(orientation='horizontal',
@@ -1010,8 +1023,12 @@ class ConfigView(BaseView):
         Clock.schedule_interval(self.update_anzeigen, self.app.config_data.UPDATE_INTERVAL_MS/1000)
         
         # Speichern-Button
-        self.create_button('SPEICHERN & ZURÜCK', (0.4, 0.08), 
+        self.create_button('SAVE & EXIT', (0.4, 0.08), 
                          {'center_x': 0.5, 'bottom': 0.2}, self.save_konfiguration)
+        
+        # Cancel-Button
+        self.create_button('CANCEL', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
+                         self.cancel)
 
         # Standardwerte setzen
         self._init_current_values()
@@ -1019,18 +1036,18 @@ class ConfigView(BaseView):
     def _create_display_areas(self):
         """Erstellt alle Anzeigebereiche"""
         # Obere Reihe
-        self._create_display_area('links_oben', 'Anzeige links-oben', self.anzeige_layout_oben)
-        self._create_display_area('mitte_oben', 'Anzeige mitte-oben', self.anzeige_layout_oben)
-        self._create_display_area('rechts_oben', 'Anzeige rechts-oben', self.anzeige_layout_oben)
+        self._create_display_area('links_oben', 'display top left', self.anzeige_layout_oben)
+        self._create_display_area('mitte_oben', 'display top middle', self.anzeige_layout_oben)
+        self._create_display_area('rechts_oben', 'display top right', self.anzeige_layout_oben)
         
         # Mittlere Reihe
-        self._create_display_area('links_mitte', 'Anzeige links-mitte', self.anzeige_layout_mitte)
-        self._create_display_area('mitte_mitte', 'Anzeige mitte-mitte', self.anzeige_layout_mitte)
-        self._create_display_area('rechts_mitte', 'Anzeige rechts-mitte', self.anzeige_layout_mitte)
+        self._create_display_area('links_mitte', 'display middle left', self.anzeige_layout_mitte)
+        self._create_display_area('mitte_mitte', 'display middle centre', self.anzeige_layout_mitte)
+        self._create_display_area('rechts_mitte', 'display middle right', self.anzeige_layout_mitte)
         
         # Untere Reihe
-        self._create_display_area('links_unten', 'Anzeige links-unten', self.anzeige_layout_unten)
-        self._create_display_area('rechts_unten', 'Anzeige rechts-unten', self.anzeige_layout_unten)
+        self._create_display_area('links_unten', 'display bottom left', self.anzeige_layout_unten)
+        self._create_display_area('rechts_unten', 'display bottom right', self.anzeige_layout_unten)
 
     def _create_display_area(self, area_id, title, parent_layout):
         container = BoxLayout(orientation='vertical', size_hint=(0.3, 1), spacing=2)
@@ -1039,7 +1056,7 @@ class ConfigView(BaseView):
         label = Label(text=title, font_size=20, color='#000000', size_hint=(1, 0.01))
         container.add_widget(label)
 
-        main_button = Button(text='Auswählen', size_hint=(1, 0.01), background_color='#33cccc')
+        main_button = Button(text='select', size_hint=(1, 0.01), background_color='#33cccc')
         container.add_widget(main_button)
 
         anzeige = Label(text=f'Tiefe: 0.0', font_size=24, color='#006666', size_hint=(1, 0.01))
@@ -1047,6 +1064,11 @@ class ConfigView(BaseView):
 
         def open_dropdown(btn):
             dropdown = DropDown(auto_dismiss=True)
+            
+            # Container für die Buttons
+            button_layout = BoxLayout(orientation='vertical', size_hint_y=None)
+            button_layout.bind(minimum_height=button_layout.setter('height'))
+
             options = [
                 ('Tiefe', 'tiefe'),
                 ('STW', 'speed'),
@@ -1066,6 +1088,7 @@ class ConfigView(BaseView):
                 # Übergabe des Dropdowns direkt an die Auswahlfunktion
                 b.bind(on_release=lambda b, opt=opt_id: self.bereich_auswahl(area_id, b, opt, dropdown))
                 dropdown.add_widget(b)
+
             dropdown.open(btn)
 
         main_button.bind(on_release=open_dropdown)
@@ -1090,6 +1113,9 @@ class ConfigView(BaseView):
         main_button.text = button.text
         setattr(self, f'aktuelle_{bereich}_anzeige', option_id)
         dropdown.dismiss()
+
+    def cancel(self, *args):
+        self.app.screen_manager.current = 'homeview'
 
     def save_konfiguration(self, instance):
 
@@ -1125,9 +1151,9 @@ class ConfigView(BaseView):
                 
                 # Titel für die Anzeige
                 titel_mapping = {
-                    'tiefe': 'Tiefe', 'speed': 'STW', 'maxspeed': 'Max Speed', 'avg': 'AVG Speed',
-                    'wind_speed': 'Wind Speed','wind_dir': 'Wind Direction', 'wasser_temp': 'Wassertemp', 
-                    'log': 'LOG', 'trip': 'TRIP', 'pitch': 'Trim','roll': 'Heel', 'leer': ''
+                    'tiefe': 'Depth', 'speed': 'STW', 'maxspeed': 'Max Speed', 'avg': 'AVG Speed',
+                    'wind_speed': 'Wind Speed','wind_dir': 'Wind Direction', 'wasser_temp': 'Watertemp', 
+					'log': 'LOG', 'trip': 'Trip', 'pitch': 'Trim','roll': 'Heel', 'leer': ''
                 }
                 titel = titel_mapping.get(display_type, '')
                 
@@ -1169,9 +1195,15 @@ class NightView(BaseView):
             # Ausgangsfarbe ist weiß (1,1,1), multiplizieren mit factor
             label.color = (factor, factor, factor, label.color[3])
 
+        self.angle_pitch_label.color = (factor, factor, factor, label.color[3])
+        self.angle_label.color = (factor, factor, factor, label.color[3])
+        self.label_0.color = (factor, factor, factor, label.color[3])
+        self.label_30.color = (factor, factor, factor, label.color[3])
+        self.label_minus_30.color = (factor, factor, factor, label.color[3])
+
     def _setup_ui(self):
 
-        self.headline_label = self.create_label('BOOTSDATEN', 40, "#FFFFFF", (1, 0.1), {'top': 1})
+        self.headline_label = self.create_label('BOAT DATA', 40, "#FFFFFF", (1, 0.1), {'top': 1})
     
         # Anzeige von Datum und Uhrzeit
         self.datum_label = self.create_label(text='',
@@ -1188,6 +1220,9 @@ class NightView(BaseView):
                                    pos_hint= {'right':1, 'top':0.95}, 
                                    halign = 'right') # Text rechtsbündig)
 
+        # Animation Container
+        self._setup_animation()
+
         # Anzeigebereiche
         self._setup_display_areas()
         
@@ -1198,9 +1233,54 @@ class NightView(BaseView):
 
         # Daten-Update jede Sekunde
         Clock.schedule_interval(self.update_daten, self.app.config_data.UPDATE_INTERVAL_MS/1000)
+
         self.update_uhrzeit()
         self.update_anzeige_titel()
         self.update_anzeigen()
+        self.update_animation()
+
+    def _setup_animation(self):
+        #Setup für die Neigungsanimation
+        self.animation_container = FloatLayout(size_hint=(0.35, 0.35),
+                                              pos_hint={'x': 0.325, 'y': 0})
+        self.add_widget(self.animation_container)
+
+        # Neigungsanzeige Widget
+        self.inclinometer = BoatInclinometer(size_hint=(0.8, 0.8),
+                                           pos_hint={'center_x': 0.5, 'center_y': 0.5})
+        self.animation_container.add_widget(self.inclinometer)
+
+        self._create_number_labels()
+
+        # Zahl-Anzeige des Neigungswinkels - DIREKT ZUM CONTAINER HINZUFÜGEN
+        self.angle_label = Label(text='Heel: 0.0°', font_size=20, color="#FFFFFF",
+                                size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.42})
+        self.animation_container.add_widget(self.angle_label)
+
+        self.angle_pitch_label = Label(text='Trim: 0.0°', font_size=20, color="#FFFFFF",
+                                      size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.34})
+        self.animation_container.add_widget(self.angle_pitch_label)
+        
+        
+    def _create_number_labels(self):
+        """Erstellt Text-Labels für die Zahlen außerhalb des Kreises"""
+        # Label für 0° - oben in der Mitte
+        self.label_0 = Label(text='0°', font_size=20, color=(1,1,1,1),
+                           size_hint=(None, None), size=(40, 40),
+                           pos_hint={'center_x': 0.507, 'top': 0.99})
+        self.animation_container.add_widget(self.label_0)
+        
+        # Label für 30° - rechts oben
+        self.label_30 = Label(text='30°', font_size=20, color=(1,1,1,1),
+                            size_hint=(None, None), size=(50, 40),
+                            pos_hint={'right': 0.7, 'top': 0.94})
+        self.animation_container.add_widget(self.label_30)
+        
+        # Label für -30° - links oben
+        self.label_minus_30 = Label(text='-30°', font_size=20, color=(1,1,1,1),
+                                  size_hint=(None, None), size=(60, 40),
+                                  pos_hint={'x': 0.3, 'top': 0.94})
+        self.animation_container.add_widget(self.label_minus_30)
 
     def _setup_display_areas(self):
         """Setup für alle Anzeigebereiche"""
@@ -1291,6 +1371,7 @@ class NightView(BaseView):
     def update_daten(self, dt):
         self.update_anzeigen()
         self.update_uhrzeit()
+        self.update_animation()
 
     def update_uhrzeit(self):
         jetzt = datetime.now()
@@ -1299,6 +1380,29 @@ class NightView(BaseView):
 
         self.datum_label.text = datum_text
         self.uhrzeit_label.text = uhrzeit_text
+    
+    def update_animation(self):
+        # Hole die aktuellen Winkel vom Parser
+        try:
+            # Verwende die safe_float Funktion für robuste Typkonvertierung
+            heel_angle = safe_float(getattr(self.app.parser, 'roll', 0.0))
+            pitch_angle = safe_float(getattr(self.app.parser, 'pitch', 0.0))
+            
+            # Aktualisiere die Text-Labels mit den echten Parser-Daten
+            self.angle_label.text = f'Heel: {heel_angle:+.1f}°'
+            self.angle_pitch_label.text = f'Trim: {pitch_angle:+.1f}°'
+            
+            # Aktualisiere die Neigungsanzeige mit dem Roll-Winkel (Heel)
+            self.inclinometer.update_angle(heel_angle)
+            
+        except Exception as e:
+            # Fallback bei Fehler - verwende Standardwerte
+            print(f"Error for getting clinometer data: {e}")
+            heel_angle = 0.0
+            pitch_angle = 0.0
+            self.angle_label.text = f'Heel: ERR'
+            self.angle_pitch_label.text = f'Trim: ERR'
+            self.inclinometer.update_angle(heel_angle)
     
     def back_to_home(self, *args):
         # Hintergrund wieder auf weiß setzten
