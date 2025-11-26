@@ -624,7 +624,20 @@ class HomeView(BaseView):
         super().__init__(**kwargs)
         self.app            = app
         self._setup_ui()
-    
+
+        self.text_buttons = [
+            getattr(self, attr) for attr in [
+                'MENU'
+            ]
+        ]
+
+    def set_helligkeit(self, percent: float):
+        """Passt die Helligkeit der Schrift an (0=schwarz, 100=weiß)"""
+        factor = max(0, min(percent / 100.0, 1.0))
+        for button in self.text_buttons:
+            # Ausgangsfarbe ist weiß (1,1,1), multiplizieren mit factor
+            button.color = (factor, factor, factor, button.color[3])
+
     def _setup_ui(self):
         #Logo
         self.add_widget(Image(
@@ -846,7 +859,6 @@ class MenuView(BaseView):
         self.app = app
         self.dropdown = None
         self._setup_ui()
-         
 
     def _setup_ui(self):
         
