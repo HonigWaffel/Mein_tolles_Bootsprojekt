@@ -164,7 +164,7 @@ class AnzeigeKonfiguration:
         self.rechts_mitte_anzeige = 'roll'
         self.links_unten_anzeige = 'wasser_temp'
         self.rechts_unten_anzeige = 'trip'
-        self.helligkeit_anz = '50'
+        self.helligkeit_anz = '100'
 
         # Versuche Config zu laden
         self.load()
@@ -260,6 +260,7 @@ class BoatInclinometer(FloatLayout):
 
     def _draw_water_area(self, center_x, center_y, radius):
         """Zeichnet den Wasserbereich als ausgefüllten Halbkreis UNTEN"""
+        #anzeige_config.helligkeit_anz
         Color(0.6, 0.8, 1.0, 0.6)  # Hellblau
         
         # OBEREN Halbkreis ausfüllen (von 90° bis 270°) - das ist die UNTERE Hälfte
@@ -460,7 +461,7 @@ class HelligkeitPopup(Popup):
 
         # Schiebebalken für Helligkeit
         self.helligkeit_slider = Slider(
-            min=0,
+            min=5,
             max=100,
             step=1,
             size_hint=(1, 0.3)
