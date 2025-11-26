@@ -243,7 +243,8 @@ class BoatInclinometer(FloatLayout):
             self._draw_water_area(center_x, center_y, radius)
             
             # Kreis zeichnen
-            Color(0.8, 0.8, 0.8, 1)  # Hellgrau für Kreis
+            factor = safe_float(anzeige_config.helligkeit_anz)/100.0
+            Color(0.8*factor, 0.8*factor, 0.8*factor, 1*factor)  # Hellgrau für Kreis
             Line(circle=(center_x, center_y, radius), width=2)
             
             # Farbbereiche für die Skala
@@ -260,8 +261,8 @@ class BoatInclinometer(FloatLayout):
 
     def _draw_water_area(self, center_x, center_y, radius):
         """Zeichnet den Wasserbereich als ausgefüllten Halbkreis UNTEN"""
-        #anzeige_config.helligkeit_anz
-        Color(0.6, 0.8, 1.0, 0.6)  # Hellblau
+        factor = safe_float(anzeige_config.helligkeit_anz)/100.0
+        Color(0.6*factor, 0.8*factor, 1.0*factor, 0.6*factor)  # Hellblau
         
         # OBEREN Halbkreis ausfüllen (von 90° bis 270°) - das ist die UNTERE Hälfte
         points = []
@@ -293,7 +294,8 @@ class BoatInclinometer(FloatLayout):
         
         # Gefüllte Form zeichnen mit vielen Dreiecken vom Mittelpunkt aus
         for i in range(2, len(points)-2, 2):
-            Color(0.6, 0.8, 1.0, 0.6)  # Hellblau
+            factor = safe_float(anzeige_config.helligkeit_anz)/100.0
+            Color(0.6*factor, 0.8*factor, 1.0*factor, 0.6*factor)  # Hellblau
             from kivy.graphics import Triangle
             Triangle(points=[
                 center_x, center_y,  # Mittelpunkt
@@ -1193,6 +1195,12 @@ class NightView(BaseView):
             # Ausgangsfarbe ist weiß (1,1,1), multiplizieren mit factor
             label.color = (factor, factor, factor, label.color[3])
 
+        self.angle_pitch_label.color = (factor, factor, factor, label.color[3])
+        self.angle_label.color = (factor, factor, factor, label.color[3])
+        self.label_0.color = (factor, factor, factor, label.color[3])
+        self.label_30.color = (factor, factor, factor, label.color[3])
+        self.label_minus_30.color = (factor, factor, factor, label.color[3])
+
     def _setup_ui(self):
 
         self.headline_label = self.create_label('BOAT DATA', 40, "#FFFFFF", (1, 0.1), {'top': 1})
@@ -1252,6 +1260,7 @@ class NightView(BaseView):
         self.angle_pitch_label = Label(text='Trim: 0.0°', font_size=20, color="#FFFFFF",
                                       size_hint=(1, 0.1), pos_hint={'center_x': 0.5, 'top': 0.34})
         self.animation_container.add_widget(self.angle_pitch_label)
+        
         
     def _create_number_labels(self):
         """Erstellt Text-Labels für die Zahlen außerhalb des Kreises"""
