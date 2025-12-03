@@ -1184,7 +1184,17 @@ class ConfigView(BaseView):
         setattr(self, f'aktuelle_{bereich}_anzeige', option_id)
         dropdown.dismiss()
 
-    def cancel(self, *args):
+    def cancel(self, instance):
+        """Initialisiert die aktuellen Werte"""
+        self.aktuelle_links_oben_anzeige = anzeige_config.links_oben_anzeige
+        self.aktuelle_mitte_oben_anzeige = anzeige_config.mitte_oben_anzeige
+        self.aktuelle_rechts_oben_anzeige = anzeige_config.rechts_oben_anzeige
+        self.aktuelle_links_mitte_anzeige = anzeige_config.links_mitte_anzeige
+        self.aktuelle_mitte_mitte_anzeige = anzeige_config.mitte_mitte_anzeige
+        self.aktuelle_rechts_mitte_anzeige = anzeige_config.rechts_mitte_anzeige
+        self.aktuelle_links_unten_anzeige = anzeige_config.links_unten_anzeige
+        self.aktuelle_rechts_unten_anzeige = anzeige_config.rechts_unten_anzeige
+
         self.app.screen_manager.current = 'homeview'
 
     def save_konfiguration(self, instance):
