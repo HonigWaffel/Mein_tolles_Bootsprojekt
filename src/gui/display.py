@@ -517,6 +517,8 @@ class HelligkeitPopup(Popup):
                 view = screen.children[0]
                 if hasattr(view, 'set_helligkeit') and callable(view.set_helligkeit):
                     view.set_helligkeit(helligkeit)
+                if hasattr(view, 'set_button_helligkeit') and callable(view.set_button_helligkeit):
+                    view.set_button_helligkeit(helligkeit)
                     
             anzeige_config.helligkeit_anz = str(helligkeit)
             anzeige_config.save()
@@ -627,11 +629,11 @@ class HomeView(BaseView):
 
         self.text_buttons = [
             getattr(self, attr) for attr in [
-                'MENU'
+                'MENU_button_label'
             ]
         ]
 
-    def set_helligkeit(self, percent: float):
+    def set_button_helligkeit(self, percent: float):
         """Passt die Helligkeit der Schrift an (0=schwarz, 100=weiß)"""
         factor = max(0, min(percent / 100.0, 1.0))
         for button in self.text_buttons:
@@ -672,7 +674,7 @@ class HomeView(BaseView):
         self._setup_display_areas()
 
         # Menü Button
-        self.create_button('MENU', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
+        self.MENU_button_label = self.create_button('MENU', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
                          self.button_behavior)
 
         # Daten-Update jede Sekunde
@@ -1200,7 +1202,7 @@ class NightView(BaseView):
             ]
         ]
 
-    def set_helligkeit(self, percent: float):
+    def set_button_helligkeit(self, percent: float):
         """Passt die Helligkeit der Schrift an (0=schwarz, 100=weiß)"""
         factor = max(0, min(percent / 100.0, 1.0))
         for label in self.text_labels:
@@ -1455,6 +1457,8 @@ class Schiffsmonitor(App):
             screen.add_widget(view)
             self.screen_manager.add_widget(screen)
             view.set_helligkeit(safe_float(anzeige_config.helligkeit_anz))
+            if hasattr(view, 'set_button_helligkeit') and callable(view.set_button_helligkeit):
+                view.set_button_helligkeit(safe_float(anzeige_config.helligkeit_anz))
         
         return self.screen_manager
         
