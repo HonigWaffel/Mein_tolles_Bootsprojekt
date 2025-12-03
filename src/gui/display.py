@@ -1037,6 +1037,7 @@ class ConfigView(BaseView):
     def __init__(self,app, **kwargs):
         super().__init__(**kwargs)
         self.app = app
+        self._original_values = {} 
         self._setup_ui()
 
         self.text_buttons = [
@@ -1099,6 +1100,11 @@ class ConfigView(BaseView):
 
         # Standardwerte setzen
         self._init_current_values()
+    def on_enter(self, *args):
+        """Wird aufgerufen, wenn diese View angezeigt wird"""
+        super().on_enter(*args)
+        # Stelle sicher, dass wir mit aktuellen Werten starten
+        self._reset_to_original_values()
 
     def _create_display_areas(self):
         """Erstellt alle Anzeigebereiche"""
@@ -1168,7 +1174,24 @@ class ConfigView(BaseView):
         return main_button
 
     def _init_current_values(self):
-        """Initialisiert die aktuellen Werte"""
+        """Initialisiert die aktuellen Werte und speichert Originalwerte"""
+        # Speichere Originalwerte (Kopien, nicht Referenzen)
+        self._original_values = {
+            'links_oben': anzeige_config.links_oben_anzeige,
+            'mitte_oben': anzeige_config.mitte_oben_anzeige,
+            'rechts_oben': anzeige_config.rechts_oben_anzeige,
+            'links_mitte': anzeige_config.links_mitte_anzeige,
+            'mitte_mitte': anzeige_config.mitte_mitte_anzeige,
+            'rechts_mitte': anzeige_config.rechts_mitte_anzeige,
+            'links_unten': anzeige_config.links_unten_anzeige,
+            'rechts_unten': anzeige_config.rechts_unten_anzeige
+        }
+        
+        # Setze aktuelle Werte basierend auf Originalwerten
+        self._reset_to_original_values()
+
+
+        ''' """Initialisiert die aktuellen Werte"""
         self.aktuelle_links_oben_anzeige = anzeige_config.links_oben_anzeige
         self.aktuelle_mitte_oben_anzeige = anzeige_config.mitte_oben_anzeige
         self.aktuelle_rechts_oben_anzeige = anzeige_config.rechts_oben_anzeige
@@ -1177,6 +1200,37 @@ class ConfigView(BaseView):
         self.aktuelle_rechts_mitte_anzeige = anzeige_config.rechts_mitte_anzeige
         self.aktuelle_links_unten_anzeige = anzeige_config.links_unten_anzeige
         self.aktuelle_rechts_unten_anzeige = anzeige_config.rechts_unten_anzeige
+        '''
+
+    def _reset_to_original_values(self):
+        """Setzt alle Werte zurück zu den gespeicherten Originalwerten"""
+        for area, value in self._original_values.items():
+            setattr(self, f'aktuelle_{area}_anzeige', value)
+            
+            # Aktualisiere auch den Button-Text basierend auf dem Wert
+            main_button = getattr(self, f'main_button_{area}', None)
+            if main_button:
+                # Finde den passenden Text für den Wert
+                options = {
+                    'tiefe': 'Tiefe',
+                    'speed': 'STW',
+                    'maxspeed': 'Max Speed',
+                    'avg': 'AVG Speed',
+                    'wind': 'Wind',
+                    'wasser_temp': 'Wassertemperatur',
+                    'log': 'LOG',
+                    'trip': 'TRIP',
+                    'pitch': 'Trim',
+                    'roll': 'Heel',
+                    'leer': '--'
+                }
+                # Finde den Text für den aktuellen Wert
+                for opt_text, opt_id in options.items():
+                    if opt_id.lower().replace(' ', '') == value:
+                        main_button.text = opt_text
+                        break
+                    else:
+                        main_button.text = 'select' # Fallback
 
     def bereich_auswahl(self, bereich, button, option_id, dropdown):
         main_button = getattr(self, f'main_button_{bereich}')
@@ -1184,16 +1238,10 @@ class ConfigView(BaseView):
         setattr(self, f'aktuelle_{bereich}_anzeige', option_id)
         dropdown.dismiss()
 
-    def cancel(self, instance):
-        """Initialisiert die aktuellen Werte"""
-        self.aktuelle_links_oben_anzeige = anzeige_config.links_oben_anzeige
-        self.aktuelle_mitte_oben_anzeige = anzeige_config.mitte_oben_anzeige
-        self.aktuelle_rechts_oben_anzeige = anzeige_config.rechts_oben_anzeige
-        self.aktuelle_links_mitte_anzeige = anzeige_config.links_mitte_anzeige
-        self.aktuelle_mitte_mitte_anzeige = anzeige_config.mitte_mitte_anzeige
-        self.aktuelle_rechts_mitte_anzeige = anzeige_config.rechts_mitte_anzeige
-        self.aktuelle_links_unten_anzeige = anzeige_config.links_unten_anzeige
-        self.aktuelle_rechts_unten_anzeige = anzeige_config.rechts_unten_anzeige
+    def cancel(self, *args):
+        """Setzt alle Änderungen zurück und kehrt zur HomeView zurück"""
+        # Setze alle Werte zurück zu den Originalwerten
+        self._reset_to_original_values()
 
         self.app.screen_manager.current = 'homeview'
 
@@ -1214,6 +1262,19 @@ class ConfigView(BaseView):
             self.aktuelle_links_unten_anzeige,
             self.aktuelle_rechts_unten_anzeige
         )   
+
+        # Aktualisiere auch die Originalwerte für das nächste Mal
+        self._original_values = {
+            'links_oben': self.aktuelle_links_oben_anzeige,
+            'mitte_oben': self.aktuelle_mitte_oben_anzeige,
+            'rechts_oben': self.aktuelle_rechts_oben_anzeige,
+            'links_mitte': self.aktuelle_links_mitte_anzeige,
+            'mitte_mitte': self.aktuelle_mitte_mitte_anzeige,
+            'rechts_mitte': self.aktuelle_rechts_mitte_anzeige,
+            'links_unten': self.aktuelle_links_unten_anzeige,
+            'rechts_unten': self.aktuelle_rechts_unten_anzeige
+        }
+
         self.app.screen_manager.current = 'homeview'
 
     def update_anzeigen(self, dt):
