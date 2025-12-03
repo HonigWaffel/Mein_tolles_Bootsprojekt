@@ -542,6 +542,19 @@ class AnimationView(BaseView):
         self.app            = app
         self._setup_ui()
 
+        self.text_buttons = [
+            getattr(self, attr) for attr in [
+                'EXIT_button_label'
+            ]
+        ]
+
+    def set_button_helligkeit(self, percent: float):
+        """Passt die Helligkeit der Schrift an (0=schwarz, 100=weiß)"""
+        factor = max(0, min(percent / 100.0, 1.0))
+        for button in self.text_buttons:
+            # Ausgangsfarbe ist weiß (1,1,1), multiplizieren mit factor
+            button.color = (factor, factor, factor, button.color[3])
+
     def _setup_ui(self):
         self.animation_label = self.create_label('CLINOMETER', 40, "#000000", 
                                                (1, 0.1), {'top': 1})
@@ -569,7 +582,7 @@ class AnimationView(BaseView):
         self.inclinometer_container.add_widget(self.angle_pitch_label)
 
         # Exit Button
-        self.create_button('EXIT', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
+        self.EXIT_button_label = self.create_button('EXIT', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
                          self.exit_behavior)
 
         # Timer für Animation-Updates
@@ -861,6 +874,20 @@ class MenuView(BaseView):
         self.app = app
         self.dropdown = None
         self._setup_ui()
+        
+        self.text_buttons = [
+            getattr(self, attr) for attr in [
+                'EXIT_button_label', 'NIGHTMODE_button_label',
+                'main_dropdown_button'
+            ]
+        ]
+
+    def set_button_helligkeit(self, percent: float):
+        """Passt die Helligkeit der Schrift an (0=schwarz, 100=weiß)"""
+        factor = max(0, min(percent / 100.0, 1.0))
+        for button in self.text_buttons:
+            # Ausgangsfarbe ist weiß (1,1,1), multiplizieren mit factor
+            button.color = (factor, factor, factor, button.color[3])
 
     def _setup_ui(self):
         
@@ -883,9 +910,9 @@ class MenuView(BaseView):
         self.dropdown_layout.add_widget(self.main_dropdown_button)
 
         # Exit-Button
-        self.create_button('EXIT', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
+        self.EXIT_button_label = self.create_button('EXIT', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
                          self.back_home)
-        self.create_button('NIGHT MODE', (0.15, 0.08), {'left': 1, 'bottom': 1}, 
+        self.NIGHTMODE_button_label = self.create_button('NIGHT MODE', (0.15, 0.08), {'left': 1, 'bottom': 1}, 
                          self.Night_behavior)
         
     def open_dropdown(self, instance):
@@ -901,6 +928,7 @@ class MenuView(BaseView):
             ('Restart', 'Neustart'),
             ('Shutdown', 'Herunterfahren')
         ]
+        
         for text, option_id in options:
             btn = Button(
                 text=text,
@@ -1008,6 +1036,19 @@ class ConfigView(BaseView):
         self.app = app
         self._setup_ui()
 
+        self.text_buttons = [
+            getattr(self, attr) for attr in [
+                'EXIT_button_label', 'CANCEL_button_label'
+            ]
+        ]
+
+    def set_button_helligkeit(self, percent: float):
+        """Passt die Helligkeit der Schrift an (0=schwarz, 100=weiß)"""
+        factor = max(0, min(percent / 100.0, 1.0))
+        for button in self.text_buttons:
+            # Ausgangsfarbe ist weiß (1,1,1), multiplizieren mit factor
+            button.color = (factor, factor, factor, button.color[3])
+
     def _setup_ui(self):
         self.create_label('DISPLAY CONFIGURATION', 40, "#000000", (1, 0.1), {'top': 1})
 
@@ -1037,11 +1078,11 @@ class ConfigView(BaseView):
         Clock.schedule_interval(self.update_anzeigen, self.app.config_data.UPDATE_INTERVAL_MS/1000)
         
         # Speichern-Button
-        self.create_button('SAVE & EXIT', (0.4, 0.08), 
+        self.EXIT_button_label = self.create_button('SAVE & EXIT', (0.4, 0.08), 
                          {'center_x': 0.5, 'bottom': 0.2}, self.save_konfiguration)
         
         # Cancel-Button
-        self.create_button('CANCEL', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
+        self.CANCEL_button_label = self.create_button('CANCEL', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
                          self.cancel)
 
         # Standardwerte setzen
@@ -1070,7 +1111,7 @@ class ConfigView(BaseView):
         label = Label(text=title, font_size=20, color='#000000', size_hint=(1, 0.01))
         container.add_widget(label)
 
-        main_button = Button(text='select', size_hint=(1, 0.01), background_color='#33cccc')
+        main_button = Button(text='select', size_hint=(1, 0.01), background_color='#33cccc', color=(0.5,0.5,0.5,1))
         container.add_widget(main_button)
 
         anzeige = Label(text=f'Tiefe: 0.0', font_size=24, color='#006666', size_hint=(1, 0.01))
