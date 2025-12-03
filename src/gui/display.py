@@ -1100,10 +1100,11 @@ class ConfigView(BaseView):
 
         # Standardwerte setzen
         self._init_current_values()
+
     def on_enter(self, *args):
         """Wird aufgerufen, wenn diese View angezeigt wird"""
         super().on_enter(*args)
-        # Stelle sicher, dass wir mit aktuellen Werten starten
+        # Stelle sicher, dass mit aktuellen Werten gestartet
         self._reset_to_original_values()
 
     def _create_display_areas(self):
@@ -1190,18 +1191,6 @@ class ConfigView(BaseView):
         # Setze aktuelle Werte basierend auf Originalwerten
         self._reset_to_original_values()
 
-
-        ''' """Initialisiert die aktuellen Werte"""
-        self.aktuelle_links_oben_anzeige = anzeige_config.links_oben_anzeige
-        self.aktuelle_mitte_oben_anzeige = anzeige_config.mitte_oben_anzeige
-        self.aktuelle_rechts_oben_anzeige = anzeige_config.rechts_oben_anzeige
-        self.aktuelle_links_mitte_anzeige = anzeige_config.links_mitte_anzeige
-        self.aktuelle_mitte_mitte_anzeige = anzeige_config.mitte_mitte_anzeige
-        self.aktuelle_rechts_mitte_anzeige = anzeige_config.rechts_mitte_anzeige
-        self.aktuelle_links_unten_anzeige = anzeige_config.links_unten_anzeige
-        self.aktuelle_rechts_unten_anzeige = anzeige_config.rechts_unten_anzeige
-        '''
-
     def _reset_to_original_values(self):
         """Setzt alle Werte zurück zu den gespeicherten Originalwerten"""
         for area, value in self._original_values.items():
@@ -1239,7 +1228,7 @@ class ConfigView(BaseView):
         dropdown.dismiss()
 
     def cancel(self, *args):
-        """Setzt alle Änderungen zurück und kehrt zur HomeView zurück"""
+        """Setzt alle Änderungen zurück und kehrt zurück"""
         # Setze alle Werte zurück zu den Originalwerten
         self._reset_to_original_values()
 
