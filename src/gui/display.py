@@ -929,12 +929,15 @@ class MenuView(BaseView):
             ('Shutdown', 'Herunterfahren')
         ]
         
+        brg = safe_float(anzeige_config.helligkeit_anz)/100.0
+
         for text, option_id in options:
             btn = Button(
                 text=text,
                 size_hint_y=None,
                 height=44,
-                background_color=(0.2, 0.8, 0.8, 1)
+                background_color=(0.2, 0.8, 0.8, 1),
+                color=(brg, brg, brg, 1)
             )
             
             btn.bind(on_release=lambda btn,opt=option_id: self.dropdown_select(opt))
@@ -1041,6 +1044,13 @@ class ConfigView(BaseView):
                 'EXIT_button_label', 'CANCEL_button_label'
             ]
         ]
+        self.dd_buttons = [
+            getattr(self, attr) for attr in [
+                'tl', 'tm', 'tr',
+                'ml', 'mm', 'mr',
+                'bl', 'br'
+            ]
+        ]
 
     def set_button_helligkeit(self, percent: float):
         """Passt die Helligkeit der Schrift an (0=schwarz, 100=weiß)"""
@@ -1048,6 +1058,8 @@ class ConfigView(BaseView):
         for button in self.text_buttons:
             # Ausgangsfarbe ist weiß (1,1,1), multiplizieren mit factor
             button.color = (factor, factor, factor, button.color[3])
+        for main_button in self.dd_buttons:
+            main_button.color = (factor, factor, factor, button.color[3])
 
     def _setup_ui(self):
         self.create_label('DISPLAY CONFIGURATION', 40, "#000000", (1, 0.1), {'top': 1})
@@ -1091,18 +1103,18 @@ class ConfigView(BaseView):
     def _create_display_areas(self):
         """Erstellt alle Anzeigebereiche"""
         # Obere Reihe
-        self._create_display_area('links_oben', 'display top left', self.anzeige_layout_oben)
-        self._create_display_area('mitte_oben', 'display top middle', self.anzeige_layout_oben)
-        self._create_display_area('rechts_oben', 'display top right', self.anzeige_layout_oben)
+        self.tl = self._create_display_area('links_oben', 'display top left', self.anzeige_layout_oben)
+        self.tm = self._create_display_area('mitte_oben', 'display top middle', self.anzeige_layout_oben)
+        self.tr = self._create_display_area('rechts_oben', 'display top right', self.anzeige_layout_oben)
         
         # Mittlere Reihe
-        self._create_display_area('links_mitte', 'display middle left', self.anzeige_layout_mitte)
-        self._create_display_area('mitte_mitte', 'display middle centre', self.anzeige_layout_mitte)
-        self._create_display_area('rechts_mitte', 'display middle right', self.anzeige_layout_mitte)
+        self.ml = self._create_display_area('links_mitte', 'display middle left', self.anzeige_layout_mitte)
+        self.mm = self._create_display_area('mitte_mitte', 'display middle centre', self.anzeige_layout_mitte)
+        self.mr = self._create_display_area('rechts_mitte', 'display middle right', self.anzeige_layout_mitte)
         
         # Untere Reihe
-        self._create_display_area('links_unten', 'display bottom left', self.anzeige_layout_unten)
-        self._create_display_area('rechts_unten', 'display bottom right', self.anzeige_layout_unten)
+        self.bl = self._create_display_area('links_unten', 'display bottom left', self.anzeige_layout_unten)
+        self.br = self._create_display_area('rechts_unten', 'display bottom right', self.anzeige_layout_unten)
 
     def _create_display_area(self, area_id, title, parent_layout):
         container = BoxLayout(orientation='vertical', size_hint=(0.3, 1), spacing=2)
@@ -1111,7 +1123,8 @@ class ConfigView(BaseView):
         label = Label(text=title, font_size=20, color='#000000', size_hint=(1, 0.01))
         container.add_widget(label)
 
-        main_button = Button(text='select', size_hint=(1, 0.01), background_color='#33cccc', color=(0.5,0.5,0.5,1))
+        brg = safe_float(anzeige_config.helligkeit_anz)/100.0
+        main_button = Button(text='select', size_hint=(1, 0.01), background_color='#33cccc', color=(brg, brg, brg, 1))
         container.add_widget(main_button)
 
         anzeige = Label(text=f'Tiefe: 0.0', font_size=24, color='#006666', size_hint=(1, 0.01))
@@ -1138,8 +1151,9 @@ class ConfigView(BaseView):
                 ('Heel', 'roll'),
                 ('--', 'leer')
             ]
+            brg = safe_float(anzeige_config.helligkeit_anz)/100.0
             for text, opt_id in options:
-                b = Button(text=text, size_hint_y=None, height=44)
+                b = Button(text=text, size_hint_y=None, height=44, color=(brg, brg, brg, 1))
                 # Übergabe des Dropdowns direkt an die Auswahlfunktion
                 b.bind(on_release=lambda b, opt=opt_id: self.bereich_auswahl(area_id, b, opt, dropdown))
                 dropdown.add_widget(b)
@@ -1151,6 +1165,7 @@ class ConfigView(BaseView):
         # Widgets speichern (Dropdown nicht nötig)
         setattr(self, f'main_button_{area_id}', main_button)
         setattr(self, f'anzeige_{area_id}', anzeige)
+        return main_button
 
     def _init_current_values(self):
         """Initialisiert die aktuellen Werte"""
