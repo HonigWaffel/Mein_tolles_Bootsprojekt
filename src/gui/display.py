@@ -483,7 +483,7 @@ class WindIndicator(FloatLayout):
     
     def _draw_arrowhead(self, x, y, angle_rad, size, color):
         """Zeichnet eine Pfeilspitze"""
-        Color(*color.rgba)
+        Color(*color.rgba if hasattr(color, 'rgba')else color)
         
         # Winkel für die Pfeilspitze
         points = [
@@ -855,6 +855,11 @@ class WindAnimationView(BaseView):
         self.wind_container = FloatLayout(size_hint=(0.8, 0.7),
                                                  pos_hint={'center_x': 0.5, 'center_y': 0.5})
         self.add_widget(self.wind_container)
+
+        self.wind_indicator = WindIndicator(size_hint=(0.8, 0.7),
+                                            pos_hint={'center_x':0.5, 'center_y': 0.5})
+        
+        self.wind_container.add_widget(self.wind_indicator)
 
          # Digitale Anzeigen - EINFACHER gemacht
         self._create_simple_displays()
