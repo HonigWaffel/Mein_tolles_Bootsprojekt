@@ -860,9 +860,9 @@ class WindAnimationView(BaseView):
         self._create_simple_displays()
         
         # Exit Button
-        self.create_button('EXIT', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
+        self.EXIT_button_label = self.create_button('EXIT', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
                          self.exit_behavior)
-        
+
         # Timer für Animation-Updates
         Clock.schedule_interval(self.update_wind_animation, self.app.config_data.UPDATE_INTERVAL_MS/1000)
 
