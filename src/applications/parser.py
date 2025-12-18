@@ -216,7 +216,7 @@ class DataParser:
         self.can_writer.send_message(2, 123451, b'\xFF\xFF\xFF\xFF')
 
     def send_night_mode_activ(self):
-        self.can_writer.send_message(2, 123452, b'\x01\x01\x01\x01')
+        self.can_writer.send_message(2, 123451, b'\x01\x01\x01\x01')
         
     def read_variable_le_uint(self, b: bytes):
         """
