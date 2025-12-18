@@ -18,6 +18,7 @@ Messdaten verschiedener Geber (Wind, Geschwindigkeit und Tiefe) sowie GPS-Daten.
 entsprechender Protokolle sollen diese Daten verarbeitet und über individuell 
 konfigurierbare Displays visualisiert und ausgegeben werden.
 
+## GUI Erklärung 
 
 ## Vorgehen:
 Dieses Projekt wird auf einem Raspberry-Pi 5 mit 8GB umgesetzt. Ein Display wird via HDMI mit 
