@@ -18,7 +18,12 @@ Messdaten verschiedener Geber (Wind, Geschwindigkeit und Tiefe) sowie GPS-Daten.
 entsprechender Protokolle sollen diese Daten verarbeitet und über individuell 
 konfigurierbare Displays visualisiert und ausgegeben werden.
 
-## GUI Erklärung 
+### Datenverarbeitung
+Der Pi kommuniziert über ein MCP2515 via SPI mit dem N2K-Datenbus.
+Die Parameter Group Numbers (PGN) werden in dem parser.py Modul verwaltet. Die empfangenen 
+Nachrichten werden in dem Modul nach ihrem PGN sortiert und deren Daten ausgelesen.
+
+## Visualisierung (GUI) 
 
 ## Vorgehen:
 Dieses Projekt wird auf einem Raspberry-Pi 5 mit 8GB umgesetzt. Ein Display wird via HDMI mit 
@@ -33,7 +38,8 @@ Systems nach dem booten zu gewährleisten.
 
 Alle Einstellungen werden in einer config.py vorgenommen und dort abgespeichert.
 
-### Datenbus
-Der Pi kommuniziert über ein MCP2515 via SPI mit dem N2K-Datenbus.
-Die Parameter Group Numbers (PGN) werden in dem parser.py Modul verwaltet. Die empfangenen 
-Nachrichten werden in dem Modul nach ihrem PGN sortiert und deren Daten ausgelesen.
+
+### Gehäuse
+
+## Schlussworte
+
