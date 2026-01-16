@@ -1130,7 +1130,7 @@ class HomeView(BaseView):
     def _setup_ui(self):
         #Logo
         self.add_widget(Image(
-            source='/home/Indy/Desktop/Master_Code/src/images/skalnurlogo.png',
+            source='/home/Indy/Desktop/Master_Code/src/images/haw_logo.png',
             size_hint = (0.12, 0.12),
             pos_hint = {'x':0,'top': 1}
         ))
