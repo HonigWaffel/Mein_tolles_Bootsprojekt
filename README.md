@@ -34,6 +34,11 @@ Systems nach dem booten zu gewährleisten.
 Alle Einstellungen werden in einer config.py vorgenommen und dort abgespeichert.
 
 ### Visualisierung (GUI): 
+Die GUI-Anwendung wurde mit dem Kivy-Framework in Python entwickelt. Die Anwendung bietet Echtzeit-Anzeigen von Bootsdaten, Konfigurationsmöglichkeiten und einen Nachtmodus.
+Das System basiert auf einer modularen Architektur, die eine einfache Erweitbarkeit garaniert. Den Kern bildet eine Basisklasse (BaseView), von der alle Haupt-Views entstehen. Diese gemeinsame Basis sorgt für einheiltiche Ansichten und vereinfacht die Code-Wiederverwendung. Außerdem organisiert ein ScreenManager den Wechsel zwischen verschiedenen Ansichten und eine globale Konfigurationsinstanz (AnzeigeKonfiguration) sorgt dafür, dass Benutzereinstellungen, wie zum Beispiel die Helligkeit oder die Anordnung von Anzeigeelementen, über alle Views hinweg erhalten bleiben.
+
+Die Hauptansicht (HomeView) ist das zentrale Dashbord des Systems. Im oberen Bereich auf der linken Seite lässt sich das Schiffslogo platzieren, während oben rechts die aktuelle Uhrzeit mit Datum angezeigt wird. Diese Funktion ist nur durch eine bestehende WLAN-Verbindung echtzeitfähig. Das Herzstück bilden acht frei konfigurierbare Anzeigebereiche. Davon sind 6 Große mittig positioniert und zwei kleine im unteren Bereich. Jeder dieser Anzeigenbereiche kann individuell mit verschiedenen Messwerten belegt werden. Somit hat der Benutzer eine freie Entscheidung wo zum Beispiel die Wassertiefe oder die Geschwindigkeit durchs Wasser angezeigt werden soll. Nicht benötigte Anzeigefelder können auch einfach ausgestellt und somit aus der Ansicht entfernt werden. Zwischen den beiden kleinen Anzeigebereichen im unterem Teil befindet sich eine Animation, die visuell den Neigungswinkel des Bootes anzeigt.
+
 Hier steht drin, was die GUI alles cooles kann :)
 
 ### Vorgehen:
@@ -119,10 +124,9 @@ pkill -f python3 \
 
 
 
-
-
 ### Gehäuse :
 Wie wurde das Gehäuse gemacht? Verlinkung zu den Dateien einfügen!
+
 
 ## Schlusswort
 Dieses Projekt ist ein einbaufertiges System und kann so übernommen werden. Außerdem bildet es die Grundlage für viele Weiterentwicklungen und eingenständige Anpassungen. Somit sind der eigenen Kreativität keine Grenzen gesetzt und das System lässt sich für jeden Nutzer individuell anpassen.
