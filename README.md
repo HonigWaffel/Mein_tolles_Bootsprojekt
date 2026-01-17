@@ -133,12 +133,21 @@ pkill -f python3 \
 
 
 
-### Gehäuse :
-Für die finale Nutzung der Komponenten sind noch Gehäuse nötig, um die Technik vor äußeren Einflüssen zu schützen. Hierbei wird zwischen einem Gehäuse für das 10,1 inch Touch-Display, sowie einem Gehäuse für den Raspberry, den Transiever und einem DC/DC-Wandler unterschieden.
-Das Displaygehäuse sollte mit ASA-CF-Filament gedruckt werden, um gegenüber UV-Einstrahlung und Feuchtigkeit beständig zu sein. Im Rahmen befindet sich eine Nut, in die eine EPDM-Rundschlauch-Dichtung mit einem Durchmesser von 2mm eingeklebt wird. Zusätzlich befindet sich auf der Rückseite ein Loch für die Kabeldurchführung, welches durch einen eingelassenen Bereich umschlossen ist. Hier kann entweder eine kreisrunde EPDM-Gummimatte mit einer Stärke von 2mm eingeklebt oder es kann auch der Rundschlauch verwendet werden. Diese Entscheidung variiert je nach Einbaubedingungen.
+### Gehäuse:
+Für die finale Nutzung der Komponenten sind noch Gehäuse nötig, um die Technik vor äußeren Einflüssen zu schützen. Hierbei wird zwischen einem Gehäuse für das 10,1 inch Touch-Display, sowie einem Gehäuse für den Raspberry, den CAN-Transceiver und einem DC/DC-Wandler unterschieden.
+Das Displaygehäuse sollte mit ASA-CF-Filament gedruckt werden, um gegenüber UV-Einstrahlung und Feuchtigkeit beständig zu sein. Im Rahmen befindet sich eine Nut, in die eine EPDM-Rundschlauch-Dichtung mit einem Durchmesser von 2mm eingeklebt wird. Zusätzlich befindet sich auf dem Deckel ein Loch für die Kabeldurchführung, welches durch einen eingelassenen Bereich umschlossen ist. Hier kann entweder eine kreisrunde EPDM-Gummimatte mit einer Stärke von 2mm eingeklebt oder es kann auch der Rundschlauch verwendet werden. Diese Entscheidung variiert je nach Einbaubedingungen. Der Rahmen ist passgenau für dieses Display entworfen worden, und kann mit einem Kleber aus der maritimen Anwendung (Sikaflex o.Ä.) eingeklebt werden. Für das Verbinden von Rahmen und Deckel werden M4 Einschmelzgewinde von Ruthex verwendet, welche im Rahmen für die dafür vorgesehenden Löcher eingelassen werden. Zusätzlich können vier von den Einschmelzgewinden in den Deckel eingelassen werden, die als Montagehalterung des gesamten Gehäuses dienen.
+
+Das Gehäuse für die weiteren Komponenten wird im PETG-Filament gedruckt, da dies geschützt innerhalb des Bootes verbaut werden sollte und somit nicht so hohen Ansprüchen ausgesetzt ist. In den Rahmen des Gehäuses werden wieder M4 Einschmelzgewinde eingesetzt, um eine Schraubverbindung mit dem Deckel einzugehen. Außerdem werden M3 Einschmelzgewinde von Ruthex verwendet, um die weiteren Komponenten im Gehäuse zu verschrauben. Darunter fällt der Raspberry Pi, der CAN-Transceiver, die Kabel-Befestigungssockel und der DC/DC-Wandler, der die Bordspannung von 12 Volt auf die benötigte Spannung von 5 Volt heruntersetzt. Zwischen den beiden Entwicklerboards und den Einschmelzgewinden sollten M3-Muttern mit verschraubt werden, damit die Komponenten etwas Luft zum Gehäuse gewinnen.
+
+Es werden für beide Gehäuse 16mm M4 Schrauben für die Deckel-Rahmen-Verbindung verwendet und zusätzlich 10mm M3 Schrauben für das Gehäuse der weiteren Komponenten.
 
 Die entsprechenden STL-Dateien sind diesem Projekt angehängt.
 
+### Verwendete Komponenten: 
+Raspberry Pi 5 8GB (Reichelt) \
+Entwicklerboards - Spannungsregler, DC/DC-Wandler, LM2596 (Reichelt) \
+Entwicklerboards - CAN-Modul, MCP2562 (Reichelt) \
+Waveshare 10,1 Zoll Display 1280x800 (Amazon)
 
 ## Schlusswort
 Dieses Projekt ist ein einbaufertiges System und kann so übernommen werden. Außerdem bildet es die Grundlage für viele Weiterentwicklungen und eingenständige Anpassungen. Somit sind der eigenen Kreativität keine Grenzen gesetzt und das System lässt sich für jeden Nutzer individuell anpassen.
