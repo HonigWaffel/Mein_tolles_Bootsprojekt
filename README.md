@@ -42,13 +42,14 @@ Ein Menü-Button in der rechten unteren Ecke öffnet den Zugang zu weiteren Funk
 
 Über den Menü-Button gelangt der Benutzer zur MenuView, die als zentrale Steuerseite fungiert. Ein Dropdown-Menü bietet die Möglichkeiten das System Neuzustarten & Herunterzufahren. Außerdem kann die Helligkeit über einen Schieberegler eingestellt werden und man kann die GUI verlassen, um zum Beispiel den Pi anderseitig zu nutzen. Zusätzlich lässt sich in dem Dropdown-Menü die oben erwähnte Animations vergrößert darstellen. Die letzte, aber auch spannendste, Auswahl im Dropdown-Menü ist die Anzeige Konfiguration. Zwei weitere Buttons ermöglichen die Rückkehr zur Hauptansicht oder Wechsel in einen Nachtmodus.
 
-Die Configview stellt die Konfigurationoberfläche für die Anzeigebereiche dar. Durch eine klare Gliederung, die identisch zur Hauptansicht aufgebaut ist, können alle acht Positionen individuell mit einem Messwert belegt werden. Jeder Bereich besteht aus einem Dropdown-Menü, im dem der entsprechende Wert ausgewählt werden kann. Zusätzlich wird der aktuell ausgewählte Wert in live angezeigt, um somit ein besseres Verständnis für die Konfiguration zu schaffen. Anschließend dann über den "Speichern & Zurück"-Button die geänderte Konfiguration übernommen werden oder durch einen weiteren Button verworfen werden.
+Die Configview stellt die Konfigurationoberfläche für die Anzeigebereiche dar. Durch eine klare Gliederung, die identisch zur Hauptansicht aufgebaut ist, können alle acht Positionen individuell mit einem Messwert belegt werden. Jeder Bereich besteht aus einem Dropdown-Menü, im dem der entsprechende Wert ausgewählt werden kann. Zusätzlich wird der aktuell ausgewählte Wert in live angezeigt, um somit ein besseres Verständnis für die Konfiguration zu schaffen. Anschließend dann über den "Speichern & Zurück"-Button die geänderte Konfiguration übernommen werden oder durch einen weiteren Button verworfen werden. Die einmalige Einrichtung der Anzeigebereiche ermöglicht somit eine personalisierte Darstellung, die auch beim Neustarten des Systems erhlaten bleibt.
 
 Der Nachtmodus-Button öffnet die NightView, die für nächtliche Einsätze des Systems implementiert wurde. Hierbei ist das identische Layout der HomeView beibehalten wurden, jedoch wurde ein schwarzer Hintergrund mit weißer Schrift verwendet. Diese Farbumkehrung reduziert die Blendwirkung bei Dunkelheit, während alle funktionalen Elemente erhalten bleiben. Die Konfiguration wird automatisch von der Tagesansicht übernommen, sodass der Wechsel zwischen den Modi keiner manuellen Anpassung bedarf. Der Nachtmodus sorgt für ein augenschonendes Navigieren durch die Nacht.
 
-In der praktischen Anwendung unterstützt das System drei Hauptszenarien: den Tagesbetrieb 
+Die Architektur ist bewusst erweiterbar aufgebaut, um zusätzliche Daten visualisieren zu können. Zusätzliche Views für zum Beispiel Navigation, Motorüberwachung oder Tankstände lassen sich bei Bedarf einfach ergänzen. 
 
-Die einmalige Einrichtung der Anzeigebereiche ermöglicht eine personalisierte Darstellung
+
+
 
 
 
