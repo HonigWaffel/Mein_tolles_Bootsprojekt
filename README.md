@@ -40,9 +40,18 @@ Das System basiert auf einer modularen Architektur, die eine einfache Erweitbark
 Die Hauptansicht (HomeView) ist das zentrale Dashbord des Systems. Im oberen Bereich auf der linken Seite lässt sich das Schiffslogo platzieren, während oben rechts die aktuelle Uhrzeit mit Datum angezeigt wird. Diese Funktion ist nur durch eine bestehende WLAN-Verbindung echtzeitfähig. Das Herzstück bilden acht frei konfigurierbare Anzeigebereiche. Davon sind 6 Große mittig positioniert und zwei kleine im unteren Bereich. Jeder dieser Anzeigenbereiche kann individuell mit verschiedenen Messwerten belegt werden. Somit hat der Benutzer eine freie Entscheidung wo zum Beispiel die Wassertiefe oder die Geschwindigkeit durchs Wasser angezeigt werden soll. Nicht benötigte Anzeigefelder können auch einfach ausgestellt und somit aus der Ansicht entfernt werden. Zwischen den beiden kleinen Anzeigebereichen im unterem Teil befindet sich eine Animation, die visuell den Neigungswinkel des Bootes anzeigt. Ein bewegender Rumpf mit drehenden Mast und farbige Skalenbereiche, sowie halbtransparente Wasserflächen sorgen für eine realistische und einfach abzulesende Darstellung. 
 Ein Menü-Button in der rechten unteren Ecke öffnet den Zugang zu weiteren Funktionen. 
 
-Über den Menü-Button gelangt der Benutzer zur MenuView, die als zentrale Steuerseite fungiert. Ein Dropdown-Menü bietet die Möglichkeiten das System Neuzustarten & Herunterzufahren. Außerdem kann die Helligkeit über einen Schieberegler eingestellt werden und man kann die GUI verlassen, um zum Beispiel den Pi anderseitig zu nutzen. Als letztes lässt sich in dem Dropdown-Menü die oben erwähnte Animations vergrößert darstellen. Zwei weitere Buttons ermöglichen die Rückkehr zur Hauptansicht oder Wechsel in einen Nachtmodus.
+Über den Menü-Button gelangt der Benutzer zur MenuView, die als zentrale Steuerseite fungiert. Ein Dropdown-Menü bietet die Möglichkeiten das System Neuzustarten & Herunterzufahren. Außerdem kann die Helligkeit über einen Schieberegler eingestellt werden und man kann die GUI verlassen, um zum Beispiel den Pi anderseitig zu nutzen. Zusätzlich lässt sich in dem Dropdown-Menü die oben erwähnte Animations vergrößert darstellen. Die letzte, aber auch spannendste, Auswahl im Dropdown-Menü ist die Anzeige Konfiguration. Zwei weitere Buttons ermöglichen die Rückkehr zur Hauptansicht oder Wechsel in einen Nachtmodus.
 
-Hier steht drin, was die GUI alles cooles kann :)
+Die Configview stellt die Konfigurationoberfläche für die Anzeigebereiche dar. Durch eine klare Gliederung, die identisch zur Hauptansicht aufgebaut ist, können alle acht Positionen individuell mit einem Messwert belegt werden. Jeder Bereich besteht aus einem Dropdown-Menü, im dem der entsprechende Wert ausgewählt werden kann. Zusätzlich wird der aktuell ausgewählte Wert in live angezeigt, um somit ein besseres Verständnis für die Konfiguration zu schaffen. Anschließend dann über den "Speichern & Zurück"-Button die geänderte Konfiguration übernommen werden oder durch einen weiteren Button verworfen werden.
+
+Der Nachtmodus-Button öffnet die NightView, die für nächtliche Einsätze des Systems implementiert wurde. Hierbei ist das identische Layout der HomeView beibehalten wurden, jedoch wurde ein schwarzer Hintergrund mit weißer Schrift verwendet. Diese Farbumkehrung reduziert die Blendwirkung bei Dunkelheit, während alle funktionalen Elemente erhalten bleiben. Die Konfiguration wird automatisch von der Tagesansicht übernommen, sodass der Wechsel zwischen den Modi keiner manuellen Anpassung bedarf. Der Nachtmodus sorgt für ein augenschonendes Navigieren durch die Nacht.
+
+In der praktischen Anwendung unterstützt das System drei Hauptszenarien: den Tagesbetrieb 
+
+Die einmalige Einrichtung der Anzeigebereiche ermöglicht eine personalisierte Darstellung
+
+
+
 
 ### Vorgehen:
 Dieses Projekt wird auf einem Raspberry-Pi 5 mit 8 GB umgesetzt, wobei auch 2-4 GB ausreichen. Es wurde ein 10,1 inch Touch-Display von Waveshare verwendet und dieses via HDMI mit 
