@@ -18,6 +18,7 @@ from kivy.uix.popup import Popup
 from kivy.uix.slider import Slider
 import json
 import os
+import random
 
 # =============================================================================
 # HELPER CLASSES
@@ -217,6 +218,298 @@ class AnzeigeKonfiguration:
 
 # Globale Instanz der Konfiguration
 anzeige_config = AnzeigeKonfiguration()
+
+
+# =============================================================================
+# WIND DATA Animation
+# =============================================================================
+
+class WindIndicator(FloatLayout):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.true_wind_direction = 0  # TWD in Grad
+        self.true_wind_speed = 0  # TWS in Knoten
+        self.apparent_wind_angle = 0  # AWA in Grad (relativ zum Bug)
+        self.apparent_wind_speed = 0  # AWS in Knoten
+        self.bind(pos=self._update_canvas, size=self._update_canvas)
+    
+    def update_wind_data(self, twd, tws, awa, aws):
+        """Aktualisiert alle Winddaten"""
+        self.true_wind_direction = twd
+        self.true_wind_speed = tws
+        self.apparent_wind_angle = awa
+        self.apparent_wind_speed = aws
+        self._update_canvas()
+    
+    def _update_canvas(self, *args):
+        self.canvas.clear()
+        
+        center_x, center_y = self.center
+        radius = min(self.width, self.height) * 0.4
+        
+        with self.canvas:
+            # Farbbereiche (rechts grün, links rot)
+            self._draw_color_sectors(center_x, center_y, radius)
+            
+            # Äußerer Kreis für Windrose
+            self._draw_windrose_circle(center_x, center_y, radius)
+            
+            # Gradteilung mit feinen Strichen
+            self._draw_degree_marks(center_x, center_y, radius)
+            
+            # Zahlen für Grad (0°, 30°, 60°, 90°, 120°)
+            self._draw_degree_numbers(center_x, center_y, radius)
+            
+            # Himmelsrichtungen
+            self._draw_cardinal_points(center_x, center_y, radius)
+            
+            # Segelboot-Umriss in der Mitte
+            self._draw_boat_silhouette(center_x, center_y, radius)
+            
+            # Wahren Wind-Pfeil (rot)
+            self._draw_true_wind_arrow(center_x, center_y, radius)
+            
+            # Scheinbaren Wind-Pfeil (blau)
+            self._draw_apparent_wind_arrow(center_x, center_y, radius)
+            
+            # Bug-Markierung (vorne des Bootes)
+            self._draw_bow_marker(center_x, center_y, radius)
+    
+    def _draw_color_sectors(self, center_x, center_y, radius):
+        """Zeichnet farbige Bereiche (rechts grün, links rot)"""
+        # Grün für Steuerbord (rechts, 0° bis 180°)
+        Color(0, 0.8, 0, 0.2)  # Grün, leicht transparent
+        for angle in range(0, 180, 2):
+            angle_rad = math.radians(angle)
+            inner_radius = radius * 0.7
+            outer_radius = radius * 0.95
+            
+            points = [
+                center_x + inner_radius * math.sin(angle_rad), center_y + inner_radius * math.cos(angle_rad),
+                center_x + outer_radius * math.sin(angle_rad), center_y + outer_radius * math.cos(angle_rad),
+                center_x + outer_radius * math.sin(math.radians(angle + 2)), center_y + outer_radius * math.cos(math.radians(angle + 2)),
+                center_x + inner_radius * math.sin(math.radians(angle + 2)), center_y + inner_radius * math.cos(math.radians(angle + 2))
+            ]
+            Line(points=points, close=True, width=1)
+        
+        # Rot für Backbord (links, 180° bis 360°)
+        Color(0.8, 0, 0, 0.2)  # Rot, leicht transparent
+        for angle in range(180, 360, 2):
+            angle_rad = math.radians(angle)
+            inner_radius = radius * 0.7
+            outer_radius = radius * 0.95
+            
+            points = [
+                center_x + inner_radius * math.sin(angle_rad), center_y + inner_radius * math.cos(angle_rad),
+                center_x + outer_radius * math.sin(angle_rad), center_y + outer_radius * math.cos(angle_rad),
+                center_x + outer_radius * math.sin(math.radians(angle + 2)), center_y + outer_radius * math.cos(math.radians(angle + 2)),
+                center_x + inner_radius * math.sin(math.radians(angle + 2)), center_y + inner_radius * math.cos(math.radians(angle + 2))
+            ]
+            Line(points=points, close=True, width=1)
+    
+    def _draw_windrose_circle(self, center_x, center_y, radius):
+        """Zeichnet die äußere Windrose"""
+        # Äußerer Kreis
+        Color(0.2, 0.2, 0.2, 1)  # Dunkelgrau
+        Line(circle=(center_x, center_y, radius), width=3)
+        
+        # Innerer Kreis
+        Color(0.8, 0.8, 0.8, 0.3)  # Hellgrau, leicht transparent
+        Line(circle=(center_x, center_y, radius * 0.7), width=1)
+    
+    def _draw_degree_marks(self, center_x, center_y, radius):
+        """Zeichnet feine Gradmarkierungen"""
+        # Hauptmarkierungen bei 0°, 30°, 60°, 90°, 120° (sowohl rechts als auch links)
+        main_angles = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
+        
+        for angle in main_angles:
+            self._draw_scale_mark(center_x, center_y, radius, angle, is_main=True)
+        
+        # Feine Markierungen bei 10°, 20°, 40°, 50°, 70°, 80°, 100°, 110°, etc.
+        small_angles = []
+        for i in range(0, 360, 10):
+            if i not in main_angles:
+                small_angles.append(i)
+        
+        for angle in small_angles:
+            self._draw_scale_mark(center_x, center_y, radius, angle, is_main=False)
+    
+    def _draw_scale_mark(self, center_x, center_y, radius, angle, is_main):
+        """Zeichnet eine einzelne Skalenmarkierung"""
+        angle_rad = math.radians(angle)
+        
+        if is_main:
+            inner_radius = radius * 0.85
+            outer_radius = radius * 0.95
+            Color(0, 0, 0, 1)  # Schwarz für Hauptmarkierungen
+            line_width = 2
+        else:
+            inner_radius = radius * 0.9
+            outer_radius = radius * 0.95
+            Color(0.5, 0.5, 0.5, 1)  # Grau für feine Markierungen
+            line_width = 1
+        
+        start_x = center_x + inner_radius * math.sin(angle_rad)
+        start_y = center_y + inner_radius * math.cos(angle_rad)
+        end_x = center_x + outer_radius * math.sin(angle_rad)
+        end_y = center_y + outer_radius * math.cos(angle_rad)
+        
+        Line(points=[start_x, start_y, end_x, end_y], width=line_width)
+    
+    def _draw_degree_numbers(self, center_x, center_y, radius):
+        """Zeichnet die Gradzahlen (0°, 30°, 60°, 90°, 120°)"""
+        # Wichtige Gradzahlen für beide Seiten
+        important_angles = [
+            (0, '0°'), (30, '30°'), (60, '60°'), (90, '90°'), (120, '120°'),
+            (180, '180°'), (210, '150°'), (240, '120°'), (270, '90°'), (300, '60°'), (330, '30°')
+        ]
+        
+        for angle, text in important_angles:
+            angle_rad = math.radians(angle)
+            text_radius = radius * 0.75
+            
+            # Position berechnen
+            x = center_x + text_radius * math.sin(angle_rad)
+            y = center_y + text_radius * math.cos(angle_rad)
+            
+            # Kleinen Punkt für die Zahl zeichnen
+            Color(0, 0, 0, 1)
+            Ellipse(pos=(x-3, y-3), size=(6, 6))
+    
+    def _draw_cardinal_points(self, center_x, center_y, radius):
+        """Zeichnet die Himmelsrichtungen"""
+        cardinal_points = [
+            (0, 'N', (1, 0, 0, 1)),    # Norden - Rot
+            (90, 'E', (0, 0, 1, 1)),   # Osten - Blau
+            (180, 'S', (0, 0.5, 0, 1)), # Süden - Grün
+            (270, 'W', (1, 0.5, 0, 1))  # Westen - Orange
+        ]
+        
+        for angle, text, color in cardinal_points:
+            angle_rad = math.radians(angle)
+            text_radius = radius * 1.05
+            
+            x = center_x + text_radius * math.sin(angle_rad)
+            y = center_y + text_radius * math.cos(angle_rad)
+            
+            # Größerer Punkt für Himmelsrichtungen
+            Color(*color)
+            Ellipse(pos=(x-6, y-6), size=(12, 12))
+    
+    def _draw_boat_silhouette(self, center_x, center_y, radius):
+        """Zeichnet einen Segelboot-Umriss von oben"""
+        boat_radius = radius * 0.2
+        
+        # Bootsrumpf (elliptische Form)
+        Color(0.2, 0.2, 0.6, 1)  # Dunkelblau
+        Ellipse(pos=(center_x - boat_radius, center_y - boat_radius * 0.5), 
+               size=(boat_radius * 2, boat_radius))
+        
+        # Mast
+        Color(0.3, 0.2, 0.1, 1)  # Braun für Mast
+        mast_height = boat_radius * 1.5
+        Line(points=[center_x, center_y + boat_radius * 0.3, 
+                    center_x, center_y + boat_radius * 0.3 + mast_height], width=3)
+        
+        # Großsegel (Dreieck)
+        Color(0.8, 0.8, 0.8, 0.8)  # Hellgrau, leicht transparent
+        sail_points = [
+            center_x, center_y + boat_radius * 0.3,  # Mastfuß
+            center_x, center_y + boat_radius * 0.3 + mast_height,  # Mastspitze
+            center_x + boat_radius * 0.8, center_y + boat_radius * 0.3 + mast_height * 0.7  # Schothorn
+        ]
+        Line(points=sail_points, close=True, width=2)
+        
+        # Vorsegel
+        Color(0.9, 0.9, 0.9, 0.7)  # Noch heller, noch transparenter
+        jib_points = [
+            center_x, center_y + boat_radius * 0.3 + mast_height * 0.8,  # Mast
+            center_x - boat_radius * 0.7, center_y + boat_radius * 0.3 + mast_height * 0.5,  # Bug
+            center_x, center_y + boat_radius * 0.3  # Vorliek
+        ]
+        Line(points=jib_points, close=True, width=2)
+    
+    def _draw_true_wind_arrow(self, center_x, center_y, radius):
+        """Zeichnet den wahren Wind-Pfeil"""
+        # Rot für wahren Wind
+        Color(1, 0, 0, 1)
+        
+        # Wind kommt AUS dieser Richtung (gegenüber von der angezeigten Richtung)
+        # In der Schifffahrt zeigt der Pfeil in die Richtung, AUS der der Wind kommt
+        wind_from_direction = self.true_wind_direction
+        angle_rad = math.radians(wind_from_direction)
+        arrow_length = radius * 0.65
+        
+        # Pfeilspitze (außen am Kreis)
+        arrow_tip_x = center_x + arrow_length * math.sin(angle_rad)
+        arrow_tip_y = center_y + arrow_length * math.cos(angle_rad)
+        
+        # Linie von nahe der Mitte zur Spitze (etwas kürzer für bessere Sichtbarkeit)
+        start_radius = radius * 0.25
+        start_x = center_x + start_radius * math.sin(angle_rad)
+        start_y = center_y + start_radius * math.cos(angle_rad)
+        
+        Line(points=[start_x, start_y, arrow_tip_x, arrow_tip_y], width=4)
+        
+        # Pfeilspitze zeichnen
+        self._draw_arrowhead(arrow_tip_x, arrow_tip_y, angle_rad, 20, Color(1, 0, 0, 1))
+        
+        # Kreis an der Pfeilbasis für bessere Sichtbarkeit
+        Color(1, 0, 0, 0.5)
+        Ellipse(pos=(start_x-4, start_y-4), size=(8, 8))
+    
+    def _draw_apparent_wind_arrow(self, center_x, center_y, radius):
+        """Zeichnet den scheinbaren Wind-Pfeil"""
+        # Blau für scheinbaren Wind
+        Color(0, 0, 1, 1)
+        
+        # Scheinbarer Windwinkel (0° = vorn, 180° = hinten)
+        angle_rad = math.radians(self.apparent_wind_angle)
+        arrow_length = radius * 0.55
+        
+        # Pfeilspitze
+        arrow_tip_x = center_x + arrow_length * math.sin(angle_rad)
+        arrow_tip_y = center_y + arrow_length * math.cos(angle_rad)
+        
+        # Linie von nahe der Mitte zur Spitze
+        start_radius = radius * 0.2
+        start_x = center_x + start_radius * math.sin(angle_rad)
+        start_y = center_y + start_radius * math.cos(angle_rad)
+        
+        Line(points=[start_x, start_y, arrow_tip_x, arrow_tip_y], width=3)
+        
+        # Pfeilspitze zeichnen
+        self._draw_arrowhead(arrow_tip_x, arrow_tip_y, angle_rad, 15, Color(0, 0, 1, 1))
+    
+    def _draw_arrowhead(self, x, y, angle_rad, size, color):
+        """Zeichnet eine Pfeilspitze"""
+        Color(*color.rgba if hasattr(color, 'rgba')else color)
+        
+        # Winkel für die Pfeilspitze
+        points = [
+            x, y,
+            x - size * math.sin(angle_rad - 0.3), y - size * math.cos(angle_rad - 0.3),
+            x - size * math.sin(angle_rad + 0.3), y - size * math.cos(angle_rad + 0.3)
+        ]
+        Line(points=points, close=True, width=2)
+    
+    def _draw_bow_marker(self, center_x, center_y, radius):
+        """Zeichnet Bug-Markierung (vorne des Bootes = 0°)"""
+        Color(0, 0, 0, 1)
+        
+        # Kleines Dreieck für Bugrichtung (oben = 0°)
+        triangle_size = radius * 0.08
+        points = [
+            center_x, center_y + radius * 0.72,
+            center_x - triangle_size, center_y + radius * 0.72 - triangle_size * 1.5,
+            center_x + triangle_size, center_y + radius * 0.72 - triangle_size * 1.5
+        ]
+        Line(points=points, close=True, width=2, joint='miter')
+        
+        # "B" für Bug anzeigen - mit Label Widget
+        # Achtung: Hier muss das Label zum Parent hinzugefügt werden
+        # Wir speichern die Position für später
+        self.bug_label_pos = (center_x-10, center_y + radius * 0.72 - 25)
 
 # =============================================================================
 # BOOT INCLINOMETER
@@ -535,7 +828,187 @@ class HelligkeitPopup(Popup):
 # =============================================================================
 # VIEW CLASSES
 # =============================================================================
+class WindAnimationView(BaseView):
+    def __init__(self, app, **kwargs):
+        super().__init__(**kwargs)
+        self.app            = app
+        self._setup_ui()
 
+        self.text_buttons = [
+            getattr(self, attr) for attr in [
+                'EXIT_button_label'
+            ]
+        ]
+
+    def set_button_helligkeit(self, percent: float):
+        """Passt die Helligkeit der Schrift an (0=schwarz, 100=weiß)"""
+        factor = max(0, min(percent / 100.0, 1.0))
+        for button in self.text_buttons:
+            # Ausgangsfarbe ist weiß (1,1,1), multiplizieren mit factor
+            button.color = (factor, factor, factor, button.color[3])
+
+    def _setup_ui(self):
+        self.animation_label = self.create_label('WINDDATA', 40, "#000000", 
+                                               (1, 0.1), {'top': 1})
+
+        # Container für die Neigungsanzeige
+        self.wind_container = FloatLayout(size_hint=(0.8, 0.7),
+                                                 pos_hint={'center_x': 0.5, 'center_y': 0.5})
+        self.add_widget(self.wind_container)
+
+        self.wind_indicator = WindIndicator(size_hint=(0.8, 0.7),
+                                            pos_hint={'center_x':0.5, 'center_y': 0.5})
+        
+        self.wind_container.add_widget(self.wind_indicator)
+
+         # Digitale Anzeigen - EINFACHER gemacht
+        self._create_simple_displays()
+        
+        # Exit Button
+        self.EXIT_button_label = self.create_button('EXIT', (0.08, 0.08), {'right': 1, 'bottom': 1}, 
+                         self.exit_behavior)
+
+        # Timer für Animation-Updates
+        Clock.schedule_interval(self.update_wind_animation, self.app.config_data.UPDATE_INTERVAL_MS/1000)
+
+    
+    def _create_simple_displays(self):
+        """Erstellt einfachere digitale Anzeigen"""
+        # Container für Anzeigen
+        display_container = GridLayout(cols=2, rows=2,
+                                      size_hint=(0.6, 0.2),
+                                      pos_hint={'center_x': 0.5, 'top': 0.95},
+                                      spacing=10, padding=10)
+        self.wind_container.add_widget(display_container)
+        
+        # True Wind Anzeige
+        true_wind_box = FloatLayout(size_hint=(1, 1))
+        
+        # Hintergrund für TWD/TWS
+        with true_wind_box.canvas.before:
+            Color(1, 0.9, 0.9, 0.3)  # Sehr helles Rot
+            Rectangle(pos=true_wind_box.pos, size=true_wind_box.size)
+        
+        twd_label = Label(text='TWD', font_size=16, color=(0.7, 0, 0, 1),
+                         size_hint=(None, None), size=(60, 25),
+                         pos_hint={'x': 0, 'top': 1})
+        true_wind_box.add_widget(twd_label)
+        
+        self.twd_value = Label(text='000°', font_size=22, color=(1, 0, 0, 1),
+                              size_hint=(None, None), size=(80, 35),
+                              pos_hint={'x': 0, 'top': 0.7})
+        true_wind_box.add_widget(self.twd_value)
+        
+        tws_label = Label(text='TWS', font_size=16, color=(0.7, 0, 0, 1),
+                         size_hint=(None, None), size=(60, 25),
+                         pos_hint={'right': 1, 'top': 1})
+        true_wind_box.add_widget(tws_label)
+        
+        self.tws_value = Label(text='0.0 kn', font_size=22, color=(1, 0, 0, 1),
+                              size_hint=(None, None), size=(80, 35),
+                              pos_hint={'right': 1, 'top': 0.7})
+        true_wind_box.add_widget(self.tws_value)
+        
+        display_container.add_widget(true_wind_box)
+        
+        # Apparent Wind Anzeige
+        apparent_wind_box = FloatLayout(size_hint=(1, 1))
+        
+        # Hintergrund für AWA/AWS
+        with apparent_wind_box.canvas.before:
+            Color(0.9, 0.9, 1, 0.3)  # Sehr helles Blau
+            Rectangle(pos=apparent_wind_box.pos, size=apparent_wind_box.size)
+        
+        awa_label = Label(text='AWA', font_size=16, color=(0, 0, 0.7, 1),
+                         size_hint=(None, None), size=(60, 25),
+                         pos_hint={'x': 0, 'top': 1})
+        apparent_wind_box.add_widget(awa_label)
+        
+        self.awa_value = Label(text='000°', font_size=22, color=(0, 0, 1, 1),
+                              size_hint=(None, None), size=(80, 35),
+                              pos_hint={'x': 0, 'top': 0.7})
+        apparent_wind_box.add_widget(self.awa_value)
+        
+        aws_label = Label(text='AWS', font_size=16, color=(0, 0, 0.7, 1),
+                         size_hint=(None, None), size=(60, 25),
+                         pos_hint={'right': 1, 'top': 1})
+        apparent_wind_box.add_widget(aws_label)
+        
+        self.aws_value = Label(text='0.0 kn', font_size=22, color=(0, 0, 1, 1),
+                              size_hint=(None, None), size=(80, 35),
+                              pos_hint={'right': 1, 'top': 0.7})
+        apparent_wind_box.add_widget(self.aws_value)
+        
+        display_container.add_widget(apparent_wind_box)
+        
+        # Legende für Windarten
+        legend_box = GridLayout(cols=2, rows=1,
+                               size_hint=(1, 0.5),
+                               spacing=5, padding=5)
+        display_container.add_widget(legend_box)
+        
+        # Wahrer Wind Legende
+        true_legend = BoxLayout(orientation='horizontal', spacing=5)
+        true_color = Label(text='●', font_size=20, color=(1, 0, 0, 1))
+        true_text = Label(text='Wahrer Wind', font_size=14)
+        true_legend.add_widget(true_color)
+        true_legend.add_widget(true_text)
+        legend_box.add_widget(true_legend)
+        
+        # Scheinbarer Wind Legende
+        app_legend = BoxLayout(orientation='horizontal', spacing=5)
+        app_color = Label(text='●', font_size=20, color=(0, 0, 1, 1))
+        app_text = Label(text='Scheinbarer Wind', font_size=14)
+        app_legend.add_widget(app_color)
+        app_legend.add_widget(app_text)
+        legend_box.add_widget(app_legend)
+    
+    def exit_behavior(self, *args):
+        self.app.screen_manager.current = 'menuview'
+    
+    def update_wind_animation(self, dt):
+        """Aktualisiert die Winddaten mit realistischen Werten"""
+        # Lokale Variablen für die Winddaten
+        if not hasattr(self, '_current_twd'):
+            self._current_twd = random.uniform(0, 360)
+            self._current_tws = random.uniform(2, 10)
+        
+        # TWD ändert sich langsam
+        self._current_twd = (self._current_twd + random.uniform(-5, 5)) % 360
+        self._current_tws = max(0, self._current_tws + random.uniform(-1, 1))
+        
+        # Grenzen setzen
+        if self._current_tws < 2:
+            self._current_tws = random.uniform(2, 5)
+        elif self._current_tws > 25:
+            self._current_tws = random.uniform(15, 20)
+        
+        # AWA basiert auf TWD und Bootskurs (simuliert)
+        if not hasattr(self, '_boat_heading'):
+            self._boat_heading = random.uniform(0, 360)
+        
+        # Bootskurs ändert sich langsam
+        self._boat_heading = (self._boat_heading + random.uniform(-3, 3)) % 360
+        
+        # Scheinbarer Windwinkel berechnen
+        apparent_angle = (self._current_twd - self._boat_heading + 180) % 360 - 180
+        apparent_speed = self._current_tws * random.uniform(0.8, 1.2)
+        
+        # Digitale Anzeigen aktualisieren
+        self.twd_value.text = f'{int(self._current_twd)}°'
+        self.tws_value.text = f'{self._current_tws:.1f}kn'
+        self.awa_value.text = f'{int(apparent_angle)}°'
+        self.aws_value.text = f'{apparent_speed:.1f}kn'
+        
+        # Windanzeige aktualisieren
+        self.wind_indicator.update_wind_data(
+            self._current_twd, 
+            self._current_tws, 
+            apparent_angle, 
+            apparent_speed
+        )
+
+###############################################################################
 class AnimationView(BaseView):
     def __init__(self, app, **kwargs):
         super().__init__(**kwargs)
@@ -634,6 +1107,7 @@ class AnimationView(BaseView):
             self.angle_pitch_label.text = f'Trim: ERR{pitch_angle:+.1f}°'
             self.inclinometer.update_angle(heel_angle)
 
+###############################################################################
 class HomeView(BaseView):
     def __init__(self, app, **kwargs):
         super().__init__(**kwargs)
@@ -656,7 +1130,7 @@ class HomeView(BaseView):
     def _setup_ui(self):
         #Logo
         self.add_widget(Image(
-            source='/home/Indy/Desktop/Master_Code/src/images/skalnurlogo.png',
+            source='/home/Indy/Desktop/Master_Code/src/images/haw_logo.png',
             size_hint = (0.12, 0.12),
             pos_hint = {'x':0,'top': 1}
         ))
@@ -923,6 +1397,7 @@ class MenuView(BaseView):
         options = [
             ('Display configuration', 'Anzeige Konfiguration'),
             ('Clinometer', 'Neigungsanzeige'),
+            ('Winddata', 'Windanimation'),
             ('Brightness', 'Helligkeit'),
             ('Quit system', 'System verlassen'),
             ('Restart', 'Neustart'),
@@ -960,6 +1435,8 @@ class MenuView(BaseView):
             self.open_config()
         elif option_id == 'Neigungsanzeige':
             self.open_animation()
+        elif option_id == 'Windanimation':
+            self.open_windanimation()
         elif option_id == 'System verlassen':
             self.open_systemclose()
         elif option_id == 'Neustart':
@@ -1031,12 +1508,16 @@ class MenuView(BaseView):
 
     def open_animation(self):
         self.app.screen_manager.current = 'animationview'
+    
+    def open_windanimation(self):
+        self.app.screen_manager.current = 'windanimationview'
 
 ###############################################################################
 class ConfigView(BaseView):
     def __init__(self,app, **kwargs):
         super().__init__(**kwargs)
         self.app = app
+        self._original_values = {} 
         self._setup_ui()
 
         self.text_buttons = [
@@ -1099,6 +1580,12 @@ class ConfigView(BaseView):
 
         # Standardwerte setzen
         self._init_current_values()
+
+    def on_enter(self, *args):
+        """Wird aufgerufen, wenn diese View angezeigt wird"""
+        super().on_enter(*args)
+        # Stelle sicher, dass mit aktuellen Werten gestartet
+        self._reset_to_original_values()
 
     def _create_display_areas(self):
         """Erstellt alle Anzeigebereiche"""
@@ -1168,15 +1655,51 @@ class ConfigView(BaseView):
         return main_button
 
     def _init_current_values(self):
-        """Initialisiert die aktuellen Werte"""
-        self.aktuelle_links_oben_anzeige = anzeige_config.links_oben_anzeige
-        self.aktuelle_mitte_oben_anzeige = anzeige_config.mitte_oben_anzeige
-        self.aktuelle_rechts_oben_anzeige = anzeige_config.rechts_oben_anzeige
-        self.aktuelle_links_mitte_anzeige = anzeige_config.links_mitte_anzeige
-        self.aktuelle_mitte_mitte_anzeige = anzeige_config.mitte_mitte_anzeige
-        self.aktuelle_rechts_mitte_anzeige = anzeige_config.rechts_mitte_anzeige
-        self.aktuelle_links_unten_anzeige = anzeige_config.links_unten_anzeige
-        self.aktuelle_rechts_unten_anzeige = anzeige_config.rechts_unten_anzeige
+        """Initialisiert die aktuellen Werte und speichert Originalwerte"""
+        # Speichere Originalwerte (Kopien, nicht Referenzen)
+        self._original_values = {
+            'links_oben': anzeige_config.links_oben_anzeige,
+            'mitte_oben': anzeige_config.mitte_oben_anzeige,
+            'rechts_oben': anzeige_config.rechts_oben_anzeige,
+            'links_mitte': anzeige_config.links_mitte_anzeige,
+            'mitte_mitte': anzeige_config.mitte_mitte_anzeige,
+            'rechts_mitte': anzeige_config.rechts_mitte_anzeige,
+            'links_unten': anzeige_config.links_unten_anzeige,
+            'rechts_unten': anzeige_config.rechts_unten_anzeige
+        }
+        
+        # Setze aktuelle Werte basierend auf Originalwerten
+        self._reset_to_original_values()
+
+    def _reset_to_original_values(self):
+        """Setzt alle Werte zurück zu den gespeicherten Originalwerten"""
+        for area, value in self._original_values.items():
+            setattr(self, f'aktuelle_{area}_anzeige', value)
+            
+            # Aktualisiere auch den Button-Text basierend auf dem Wert
+            main_button = getattr(self, f'main_button_{area}', None)
+            if main_button:
+                # Finde den passenden Text für den Wert
+                options = {
+                    'tiefe': 'Tiefe',
+                    'speed': 'STW',
+                    'maxspeed': 'Max Speed',
+                    'avg': 'AVG Speed',
+                    'wind': 'Wind',
+                    'wasser_temp': 'Wassertemperatur',
+                    'log': 'LOG',
+                    'trip': 'TRIP',
+                    'pitch': 'Trim',
+                    'roll': 'Heel',
+                    'leer': '--'
+                }
+                # Finde den Text für den aktuellen Wert
+                for opt_text, opt_id in options.items():
+                    if opt_id.lower().replace(' ', '') == value:
+                        main_button.text = opt_text
+                        break
+                    else:
+                        main_button.text = 'select' # Fallback
 
     def bereich_auswahl(self, bereich, button, option_id, dropdown):
         main_button = getattr(self, f'main_button_{bereich}')
@@ -1185,6 +1708,10 @@ class ConfigView(BaseView):
         dropdown.dismiss()
 
     def cancel(self, *args):
+        """Setzt alle Änderungen zurück und kehrt zurück"""
+        # Setze alle Werte zurück zu den Originalwerten
+        self._reset_to_original_values()
+
         self.app.screen_manager.current = 'homeview'
 
     def save_konfiguration(self, instance):
@@ -1204,6 +1731,19 @@ class ConfigView(BaseView):
             self.aktuelle_links_unten_anzeige,
             self.aktuelle_rechts_unten_anzeige
         )   
+
+        # Aktualisiere auch die Originalwerte für das nächste Mal
+        self._original_values = {
+            'links_oben': self.aktuelle_links_oben_anzeige,
+            'mitte_oben': self.aktuelle_mitte_oben_anzeige,
+            'rechts_oben': self.aktuelle_rechts_oben_anzeige,
+            'links_mitte': self.aktuelle_links_mitte_anzeige,
+            'mitte_mitte': self.aktuelle_mitte_mitte_anzeige,
+            'rechts_mitte': self.aktuelle_rechts_mitte_anzeige,
+            'links_unten': self.aktuelle_links_unten_anzeige,
+            'rechts_unten': self.aktuelle_rechts_unten_anzeige
+        }
+
         self.app.screen_manager.current = 'homeview'
 
     def update_anzeigen(self, dt):
@@ -1506,7 +2046,8 @@ class Schiffsmonitor(App):
             ('menuview', MenuView(app=self)),
             ('nightview', NightView(app=self)),
             ('configview', ConfigView(app=self)),
-            ('animationview', AnimationView(app=self))
+            ('animationview', AnimationView(app=self)),
+            ('windanimationview', WindAnimationView(app=self))
         ]
         for name, view in screens:
             screen = Screen(name=name)
