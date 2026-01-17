@@ -42,6 +42,51 @@ dem Raspberry-Pi verbunden. Das Display wird zur grafischen Darstellung und zur 
 
 Im folgenden Abschnitt ist eine Schritt für Schritt Anleitung für die Inbetriebnhame des Raspberry-Pi und die Umsetzung dieses Projektes gegeben.
 
+#### Aktivierung des SPIs auf dem PI
+**Der SPI wird benötigt, um die Kommunikation zwischen dem Pi und dem N2K-Bus aufzubauen, da der Pi CAN nicht selbst empfangen kann.**
+
+**Im Terminal:**\
+sudo nano /boot/firmware/config.txt **(auf unserem Pi, auf einem anderen kann auch:** /boot/config.txt reichen)\
+**In die config.txt:**\
+dtparam=spi=on \
+dtoverlay=mcp2515-can0,oscillator=16000000,interrupt=25 \
+dtoverlay=spi-bcm2835 
+
+**Schießen und ins Terminal:**\
+sudo apt update\
+sudo apt install can-utils python3-can\
+sudo nano /etc/systemd/system/can0.service\
+
+
+
+
+
+#### Weitere nützliche Befehle:
+<ins>Aktuellen Git Stand auf den PI ziehen:</ins> \
+cd ~ /Desktop/Master_Code 	  **(in der Ordner gehen)** \
+git fetch \
+git status \
+git rebase \
+git checkout -b <BRANCHNAME> origin/<REMOTEBRANCHNAME>     **(bei neuem Branch)** \
+git checkout  <BRANCHNAME>     **(bei bestehenden Branch)** \
+git pull     **(aktuellen Stand von dem Branch holen)** \
+sudo reboot 
+
+<ins>Fehlersuche:</ins> \
+journalctl –user -u display.service -n50 –no-pager 
+
+<ins>Routine starten:</ins> \
+systemctl –user restart display.service 
+
+<ins>Routine stoppen:</ins> \
+pkill -f display.py \
+**oder** \
+pkill -f python3 \
+**Mit Tastenkombination Strg + T wird ein Terminal bei laufender GUI geöffent** 
+
+
+
+
 
 ### Gehäuse
 Wie wurde das Gehäuse gemacht? Verlinkung zu den Dateien einfügen!
