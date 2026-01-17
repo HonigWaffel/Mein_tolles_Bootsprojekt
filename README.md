@@ -50,10 +50,6 @@ Die Architektur ist bewusst erweiterbar aufgebaut, um zusätzliche Daten visuali
 
 
 
-
-
-
-
 ### Vorgehen:
 Dieses Projekt wird auf einem Raspberry-Pi 5 mit 8 GB umgesetzt, wobei auch 2-4 GB ausreichen. Es wurde ein 10,1 inch Touch-Display von Waveshare verwendet und dieses via HDMI mit 
 dem Raspberry-Pi verbunden. Das Display wird zur grafischen Darstellung und zur Steuerung der GUI verwendet.
@@ -138,7 +134,10 @@ pkill -f python3 \
 
 
 ### Gehäuse :
-Wie wurde das Gehäuse gemacht? Verlinkung zu den Dateien einfügen!
+Für die finale Nutzung der Komponenten sind noch Gehäuse nötig, um die Technik vor äußeren Einflüssen zu schützen. Hierbei wird zwischen einem Gehäuse für das 10,1 inch Touch-Display, sowie einem Gehäuse für den Raspberry, den Transiever und einem DC/DC-Wandler unterschieden.
+Das Displaygehäuse sollte mit ASA-CF-Filament gedruckt werden, um gegenüber UV-Einstrahlung und Feuchtigkeit beständig zu sein. Im Rahmen befindet sich eine Nut, in die eine EPDM-Rundschlauch-Dichtung mit einem Durchmesser von 2mm eingeklebt wird. Zusätzlich befindet sich auf der Rückseite ein Loch für die Kabeldurchführung, welches durch einen eingelassenen Bereich umschlossen ist. Hier kann entweder eine kreisrunde EPDM-Gummimatte mit einer Stärke von 2mm eingeklebt oder es kann auch der Rundschlauch verwendet werden. Diese Entscheidung variiert je nach Einbaubedingungen.
+
+Die entsprechenden STL-Dateien sind diesem Projekt angehängt.
 
 
 ## Schlusswort
