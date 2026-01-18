@@ -102,7 +102,8 @@ Dort wird folgendes eingetragen:
 [Unit] 
 Description=Bootsdisplay GUI 
 After=graphical-session.target graphical.target can0.service 
-Wants=graphical-session.target 
+Wants=graphical-session.target
+
 [Service] 
 Type=simple 
 Environment=DISPLAY=:0 
@@ -111,7 +112,8 @@ Environment=XDG_RUNTIME_DIR=/run/user/1000
 ExecStartPre=/bin/bash -c ‘for i in {1..10}; do [-n “DSIPLAY” ] && exit 0; echo “Warte auf Display...”; sleep1; done’ 
 WorkingDirectory=/home/Indy/Desktop/Master_Code/src 
 ExecStart=/usr/bin/python3 -m services.main 
-Restart=on-failure 
+Restart=on-failure
+
 [Install] 
 WantedBy=default.target
 ```
