@@ -228,7 +228,7 @@ sudo apt update && sudo apt install python3-kivy
 #### Weitere nützliche Befehle: 
 <ins>Aktuellen Git Stand auf den PI ziehen:</ins> 
 ```text
-cd ~ /Desktop/Master_Code 	  (in der Ordner gehen)
+cd ~ /Desktop/Master_Code         (in der Ordner gehen)
 ```
 ```text
 git clone <CLONE LINK>            (klont das Projekt)
@@ -291,6 +291,13 @@ Raspberry Pi 5 8GB (Reichelt) \
 Entwicklerboards - Spannungsregler, DC/DC-Wandler, LM2596 (Reichelt) \
 Entwicklerboards - CAN-Modul, MCP2562 (Reichelt) \
 Waveshare 10,1 Zoll Display 1280x800 (Amazon)
+
+
+## Weiteres
+Im Zuge dieses Projektes wurde auch eine Software für Embedded Displays von Riverdi, welche auf Basis eines STM32U5 operieren, programmiert. Diese Software mitsamt der Softwarebeschreibung ist in dem GitHub Projekt: \
+https://github.com/HonigWaffel/SmallN2KDisplay \
+Hierbei handelt es sich um Displays mit einer Größe von 5'', einem On-Board Mikrocontroller und einem CANFD-Treiber, welcher direkt an den Bus angeschlossen werden kann. Ebenfalls beinhaltet das Display einschaltbare Abschlusswiderstände und kann somit als letzter Teilnehmer im Bus verwendet werden, ohne dass ein zusätzlicher Widerstand eingefügt wird.
+Ein Gehäuse für diese Anzeige ist bis zum jetzigen Zeitpunkt jedoch noch nicht ausgearbeitet.
 
 ## Schlusswort
 Dieses Projekt ist ein einbaufertiges System und kann so übernommen werden. Außerdem bildet es die Grundlage für viele Weiterentwicklungen und eigenständige Anpassungen. Somit sind der eigenen Kreativität keine Grenzen gesetzt und das System lässt sich für jeden Nutzer individuell anpassen.
