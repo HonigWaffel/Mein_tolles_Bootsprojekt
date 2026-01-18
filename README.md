@@ -225,7 +225,7 @@ sudo apt update && sudo apt install python3-kivy
 
 
 
-#### Weitere nützliche Befehle: \
+#### Weitere nützliche Befehle: 
 <ins>Aktuellen Git Stand auf den PI ziehen:</ins> 
 ```text
 cd ~ /Desktop/Master_Code 	  (in der Ordner gehen)
