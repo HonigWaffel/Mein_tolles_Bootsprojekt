@@ -86,6 +86,39 @@ Dieses Projekt wird auf einem Raspberry-Pi 5 mit 8 GB umgesetzt, wobei auch 2-4 
 Im folgenden Abschnitt ist eine Schritt für Schritt Anleitung für die Inbetriebnahme des Raspberry-Pi und die Umsetzung dieses Projektes gegeben.
 Die folgende Anleitung führt die Schritte so aus, wie wir sie in dem Projekt durchgeführt haben. Sollte der Code in einem anderen Bereich abgespeichert werden, so müssen alle absoluten Pfade angepasst werden.
 
+#### <ins<Installation von Kivy und CAN<\ins>
+Für den Betrieb wird ein Treiber zum Auslesen der CAN-Nachrichten benötigt und das Software-Paket Kivy, welches benötigt wird um die GUI zu erstellen.
+Für die Installation wird das System vorbereitet und der CAN-Treiber installiert. \
+**Im Terminal:**
+```text
+sudo apt update
+```
+```text
+sudo apt upgrade -y
+```
+```text
+sudo apt install -y \
+  python3-pip python3-venv python3-dev \
+  build-essential git \
+  libgl1-mesa-dev libgles2-mesa-dev \
+  libmtdev-dev libjpeg-dev libpng-dev \
+  libffi-dev libssl-dev \
+  can-utils
+```
+Es wird eine virtuelle Umgebung aktiviert
+```text
+python3 -m venv ~/venv
+source ~/venv/bin/activate
+```
+Weiter wird ein Upgrade durchgeführt, falls der Installer diese benötigt
+```text
+pip install --upgrade pip setuptools wheel
+```
+Abschließend wird Kivy installiert
+```text
+pip install kivy
+```
+
 #### <ins>Übertragung des Codes auf das Zielsystem</ins>
 Für die Übertragung kann der Code mittels dem git clone Befehl durchgeführt werden.
 Dazu wird das Terminal mit Ctrg + T geöffnet. Jetzt muss der Ordner erstellt werden und der Code hinein geklont werden.\
@@ -296,7 +329,7 @@ Waveshare 10,1 Zoll Display 1280x800 (Amazon)
 ## Weiteres
 Im Zuge dieses Projektes wurde auch eine Software für Embedded Displays von Riverdi, welche auf Basis eines STM32U5 operieren, programmiert. Diese Software mitsamt der Softwarebeschreibung ist in dem GitHub Projekt: \
 https://github.com/HonigWaffel/SmallN2KDisplay \
-Hierbei handelt es sich um Displays mit einer Größe von 5'', einem On-Board Mikrocontroller und einem CANFD-Treiber, welcher direkt an den Bus angeschlossen werden kann. Ebenfalls beinhaltet das Display einschaltbare Abschlusswiderstände und kann somit als letzter Teilnehmer im Bus verwendet werden, ohne dass ein zusätzlicher Widerstand eingefügt wird.
+Hierbei handelt es sich um Displays mit einer Größe von 5 Zoll, einem On-Board Mikrocontroller und einem CANFD-Treiber, welcher direkt an den Bus angeschlossen werden kann. Ebenfalls beinhaltet das Display einschaltbare Abschlusswiderstände und kann somit als letzter Teilnehmer im Bus verwendet werden, ohne dass ein zusätzlicher Widerstand eingefügt wird.
 Ein Gehäuse für diese Anzeige ist bis zum jetzigen Zeitpunkt jedoch noch nicht ausgearbeitet.
 
 ## Schlusswort
