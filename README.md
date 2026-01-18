@@ -88,16 +88,16 @@ Die folgende Anleitung führt die Schritte so aus, wie wir sie in dem Projekt du
 
 #### <ins>Übertragung des Codes auf das Zielsystem</ins>
 Für die Übertragung kann der Code mittels dem git clone Befehl durchgeführt werden.
-Dazu wird das Terminal mit Ctrg + T geöffnet. Jetzt muss der Ordner erstellt werden und der Code hinein geklont werden.
-Terminal Befehle:
+Dazu wird das Terminal mit Ctrg + T geöffnet. Jetzt muss der Ordner erstellt werden und der Code hinein geklont werden.\
+**Terminal Befehle:**
 ```text
 cd ~Desktop/Master_Code                                               (Ordner erstellen; Master_Code ist der in unserem Fall gewählte Ordner)
 git clone https://github.com/HonigWaffel/Mein_tolles_Bootsprojekt.git (Klonbefehl von Git)
 ```
 
 #### <ins>Aktivierung des Autostarts</ins>
-Für den Autostart wird eine Konfiguration in dem Betriebssystem des Pis angelegt. Dazu wird ein Ordner angelegt und eine Servicefunktion eingefügt.
-**Im Termine:** \
+Für den Autostart wird eine Konfiguration in dem Betriebssystem des Pis angelegt. Dazu wird ein Ordner angelegt und eine Servicefunktion eingefügt. \
+**Im Termine:**
 ```text
 mkdir -p ~/.config/systemd/user               (mkdir = Erstelle Ordner; p = Wenn noch nicht existiert)
 ```
@@ -128,8 +128,8 @@ WantedBy=default.target
 ```
 
 Speichern und beenden mit: "ctrl+S", "crtl+X"
-Zum Aktivieren müssen diese Befehle nacheinander in das Terminal eingegeben werden:
-**Im Terminal:** \
+Zum Aktivieren müssen diese Befehle nacheinander in das Terminal eingegeben werden: \
+**Im Terminal:** 
 ```text
 systemctl --user daemon-reload
 ```
@@ -147,7 +147,7 @@ systemctl --user status display.service
 #### <ins>Aktivierung des SPIs auf dem PI:</ins>
 Der SPI wird benötigt, um die Kommunikation zwischen dem Pi und dem N2K-Bus aufzubauen, da der Pi CAN nicht selbst empfangen kann. Dazu wird das MCP2515 Modul eingesetzt.
 
-**Im Terminal:**\
+**Im Terminal:**
 ```text
 sudo nano /boot/firmware/config.txt (auf unserem Pi, auf einem anderen kann auch: /boot/config.txt reichen)
 ```
