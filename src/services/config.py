@@ -10,12 +10,13 @@ FONT_SPEED = ("Helvetica", 72)  # Schriftart für Geschwindigkeit
 UPDATE_INTERVAL_MS = 100  # Aktualisierung alle X ms
 
 # --- Dummy-Daten für Test ---
-USE_DUMMY_DATA = True      # True = Zufallswerte, False = echte Daten aus CAN
+USE_DUMMY_DATA = False      # True = Zufallswerte, False = echte Daten aus CAN
 
 # --- Cursor ---
 HIDE_CURSOR = True         # Mauszeiger ausblenden
 
 # --- CAN Einstellungen ---
-CAN_ENABLED = False        # True = CAN aktivieren, False = komplett ignorieren
+CAN_ENABLED = True         # True = CAN aktivieren, False = komplett ignorieren
 CAN_CHANNEL = "can0"       # "can0" auf Raspberry Pi
 CAN_BITRATE = 250000       # Standard für NMEA2000
+CAN_SOURCE_ADD = 30        # CAN Quelladresse
