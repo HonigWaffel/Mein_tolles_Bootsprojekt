@@ -89,7 +89,7 @@ Die folgende Anleitung führt die Schritte so aus, wie wir sie in dem Projekt du
 #### <ins>Übertragung des Codes auf das Zielsystem</ins>
 Für die Übertragung kann der Code mittels dem git clone Befehl durchgeführt werden.
 Dazu wird das Terminal mit Ctrg + T geöffnet. Jetzt muss der Ordner erstellt werden und der Code hinein geklont werden.\
-**Terminal Befehle:**
+**Im Terminal:**
 ```text
 cd ~Desktop/Master_Code                                               (Ordner erstellen; Master_Code ist der in unserem Fall gewählte Ordner)
 git clone https://github.com/HonigWaffel/Mein_tolles_Bootsprojekt.git (Klonbefehl von Git)
@@ -97,7 +97,7 @@ git clone https://github.com/HonigWaffel/Mein_tolles_Bootsprojekt.git (Klonbefeh
 
 #### <ins>Aktivierung des Autostarts</ins>
 Für den Autostart wird eine Konfiguration in dem Betriebssystem des Pis angelegt. Dazu wird ein Ordner angelegt und eine Servicefunktion eingefügt. \
-**Im Termine:**
+**Im Terminal:**
 ```text
 mkdir -p ~/.config/systemd/user               (mkdir = Erstelle Ordner; p = Wenn noch nicht existiert)
 ```
@@ -294,7 +294,7 @@ Waveshare 10,1 Zoll Display 1280x800 (Amazon)
 
 
 ## Weiteres
-Im Zuge dieses Projektes wurde auch eine Software für Embedded Displays von Riverdi, welche auf Basis eines STM32U5 operieren, programmiert. Diese Software mitsamt der Softwarebeschreibung ist in dem GitHub Projekt: \
+Im Zuge dieses Projektes wurde auch eine Software für Embedded Displays von Riverdi, welche auf Basis eines STM32U5 operieren, programmiert. Diese Software mitsamt der Softwarebeschreibung ist in folgenden GitHub Projekt hinterlegt: \
 https://github.com/HonigWaffel/SmallN2KDisplay \
 Hierbei handelt es sich um Displays mit einer Größe von 5'', einem On-Board Mikrocontroller und einem CANFD-Treiber, welcher direkt an den Bus angeschlossen werden kann. Ebenfalls beinhaltet das Display einschaltbare Abschlusswiderstände und kann somit als letzter Teilnehmer im Bus verwendet werden, ohne dass ein zusätzlicher Widerstand eingefügt wird.
 Ein Gehäuse für diese Anzeige ist bis zum jetzigen Zeitpunkt jedoch noch nicht ausgearbeitet.
