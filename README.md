@@ -29,7 +29,9 @@ Um einen neuen Datensatz einzulesen muss an dem read_bus.py nichts angepasst wer
 ```
 
 Die ID enthält das PGN, die ersten zwei Bytes sind hierfür nicht von Relevanz, weswegen acht Bit shifts durchgeführt werden. Von der verbleibenden ID sind danach nur noch die ersten 16 Bits relevant. Mit der folgenden Rechnung erhält man die PGN:
+```text
 0x19F51323 >> 8 & 0x1FFFF = 128275
+```
 
 Die Datenlänge ist für den CAN-Treiber relevant, weswegen diese keine weitere Beachtung benötigt.
 
@@ -88,14 +90,20 @@ Die folgende Anleitung führt die Schritte so aus, wie wir sie in dem Projekt du
 Für die Übertragung kann der Code mittels dem git clone Befehl durchgeführt werden.
 Dazu wird das Terminal mit Ctrg + T geöffnet. Jetzt muss der Ordner erstellt werden und der Code hinein geklont werden.
 Terminal Befehle:
-cd ~Desktop/Master_Code                                               **(Ordner erstellen; Master_Code ist der in unserem Fall gewählte Ordner)** \
-git clone https://github.com/HonigWaffel/Mein_tolles_Bootsprojekt.git **(Klonbefehl von Git)** \
+```text
+cd ~Desktop/Master_Code                                               (Ordner erstellen; Master_Code ist der in unserem Fall gewählte Ordner)
+git clone https://github.com/HonigWaffel/Mein_tolles_Bootsprojekt.git (Klonbefehl von Git)
+```
 
 #### <ins>Aktivierung des Autostarts</ins>
 Für den Autostart wird eine Konfiguration in dem Betriebssystem des Pis angelegt. Dazu wird ein Ordner angelegt und eine Servicefunktion eingefügt.
 **Im Termine:** \
-mkdir -p ~/.config/systemd/user               **(mkdir = Erstelle Ordner; p = Wenn noch nicht existiert)** \
-nano ~/.config/systemd/user/display.service   **(Erstelle und öffne den Dienst Display)**
+```text
+mkdir -p ~/.config/systemd/user               (mkdir = Erstelle Ordner; p = Wenn noch nicht existiert)
+```
+```text
+nano ~/.config/systemd/user/display.service   (Erstelle und öffne den Dienst Display)
+```
 
 Dort wird folgendes eingetragen:
 
@@ -122,19 +130,29 @@ WantedBy=default.target
 Speichern und beenden mit: "ctrl+S", "crtl+X"
 Zum Aktivieren müssen diese Befehle nacheinander in das Terminal eingegeben werden:
 **Im Terminal:** \
-systemctl --user daemon-reload \
-systemctl --user enable display.service \
-systemctl --user start display.service \
+```text
+systemctl --user daemon-reload
+```
+```text
+systemctl --user enable display.service
+```
+```text
+systemctl --user start display.service
+```
+```text
 systemctl --user status display.service 
+```
 
 
 #### <ins>Aktivierung des SPIs auf dem PI:</ins>
 Der SPI wird benötigt, um die Kommunikation zwischen dem Pi und dem N2K-Bus aufzubauen, da der Pi CAN nicht selbst empfangen kann. Dazu wird das MCP2515 Modul eingesetzt.
 
 **Im Terminal:**\
-sudo nano /boot/firmware/config.txt **(auf unserem Pi, auf einem anderen kann auch:** /boot/config.txt **reichen)** 
+```text
+sudo nano /boot/firmware/config.txt (auf unserem Pi, auf einem anderen kann auch: /boot/config.txt reichen)
+```
 
-**In die config.txt in den Bereich vom SPI (oder neu erstellen):**\
+**In die config.txt in den Bereich vom SPI (oder neu erstellen):**
 ```text
 dtparam=spi=on 
 dtoverlay=mcp2515-can0,oscillator=16000000,interrupt=25 
@@ -142,11 +160,17 @@ dtoverlay=spi-bcm2835
 ```
 
 **Schließen und ins Terminal:**\
-sudo apt update\
-sudo apt install can-utils python3-can\
+```text
+sudo apt update
+```
+```text
+sudo apt install can-utils python3-can
+```
+```text
 sudo nano /etc/systemd/system/can0.service
+```
 
-**In can0.service:** \
+**In can0.service:** 
 ```text
 [Unit] 
 Description=CAN0 interface 
@@ -162,21 +186,39 @@ RemainAfterExit=yes
 WantedBy=multi-user.target
 ```
 
-**Im Terminal:** \
-pip3 install python-can \
-sudo systemctl daemon-reload \
-sudo systemctl enable can0.service \
-sudo systemctl start can0.service \
+**Im Terminal:** 
+```text
+pip3 install python-can
+```
+```text
+sudo systemctl daemon-reload
+```
+```text
+sudo systemctl enable can0.service
+```
+```text
+sudo systemctl start can0.service
+```
+```text
 sudo reboot
+```
 
 **Prüfen, ob CAN-Interface existierert (im Terminal):**
-ip link show can0 \
+```text
+ip link show can0
+```
 **Interface aktivieren:** \
-sudo ip link set can0 up type can bitrate 250000 \
+```text
+sudo ip link set can0 up type can bitrate 250000
+```
 **Prüfen: muss state UP haben:** \
-ip link show can0 \
+```text
+ip link show can0
+```
 **Interface wieder aussschalten (wird beim booten wieder aktiviert):** \
+```text
 sudo ip link set can0 down
+```
 
 
 #### KIVY auf Pi installieren: 
@@ -186,26 +228,52 @@ sudo apt update && sudo apt install python3-kivy
 
 #### Weitere nützliche Befehle:
 <ins>Aktuellen Git Stand auf den PI ziehen:</ins> \
-cd ~ /Desktop/Master_Code 	  **(in der Ordner gehen)** \
-git clone <CLONE LINK>            **(klont das Projekt)** \
-git fetch                         **(aktuellen Stand aus git ziehen)** \
-git status                        **(ueberpruefe den Status des aktuellen Branches)** \
-git rebase                        **(Setzte aktuellen Branch auf neuste Version)** \
-git checkout -b <BRANCHNAME> origin/<REMOTEBRANCHNAME>     **(bei neuem Branch)** \
-git checkout  <BRANCHNAME>        **(bei bestehenden Branch)** \
-git pull                          **(aktuellen Stand des Branches vom Server holen)** \
-sudo reboot                       **(Neustart des Systems)**
+```text
+cd ~ /Desktop/Master_Code 	  (in der Ordner gehen)
+```
+```text
+git clone <CLONE LINK>            (klont das Projekt)
+```
+```text
+git fetch                         (aktuellen Stand aus git ziehen)
+```
+```text
+git status                        (ueberpruefe den Status des aktuellen Branches)
+```
+```text
+git rebase                        (Setzte aktuellen Branch auf neuste Version)
+```
+```text
+git checkout -b <BRANCHNAME> origin/<REMOTEBRANCHNAME>     (bei neuem Branch)
+```
+```text
+git checkout  <BRANCHNAME>        (bei bestehenden Branch)
+```
+```text
+git pull                          (aktuellen Stand des Branches vom Server holen)
+```
+```text
+sudo reboot                       (Neustart des Systems)
+```
 
 <ins>Fehlersuche:</ins> \
+```text
 journalctl –user -u display.service -n50 –no-pager 
+```
 
 <ins>Routine starten:</ins> \
+```text
 systemctl –user restart display.service 
+```
 
 <ins>Routine stoppen:</ins> \
-pkill -f display.py \
+```text
+pkill -f display.py
+```
 **oder** \
-pkill -f python3 \
+```text
+pkill -f python3
+```
 **Mit Tastenkombination Ctrg + T wird ein Terminal bei laufender GUI geöffent** 
 
 
