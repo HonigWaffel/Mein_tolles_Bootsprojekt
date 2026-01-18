@@ -269,7 +269,7 @@ systemctl –user restart display.service
 ```text
 pkill -f display.py
 ```
-**oder** \
+**oder** 
 ```text
 pkill -f python3
 ```
