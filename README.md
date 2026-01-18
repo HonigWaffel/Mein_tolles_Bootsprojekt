@@ -86,7 +86,7 @@ Dieses Projekt wird auf einem Raspberry-Pi 5 mit 8 GB umgesetzt, wobei auch 2-4 
 Im folgenden Abschnitt ist eine Schritt für Schritt Anleitung für die Inbetriebnahme des Raspberry-Pi und die Umsetzung dieses Projektes gegeben.
 Die folgende Anleitung führt die Schritte so aus, wie wir sie in dem Projekt durchgeführt haben. Sollte der Code in einem anderen Bereich abgespeichert werden, so müssen alle absoluten Pfade angepasst werden.
 
-#### <ins<Installation von Kivy und CAN<\ins>
+#### <ins>Installation von Kivy und CAN<\ins>
 Für den Betrieb wird ein Treiber zum Auslesen der CAN-Nachrichten benötigt und das Software-Paket Kivy, welches benötigt wird um die GUI zu erstellen.
 Für die Installation wird das System vorbereitet und der CAN-Treiber installiert. \
 **Im Terminal:**
