@@ -145,8 +145,7 @@ systemctl --user status display.service
 
 
 #### <ins>Aktivierung des SPIs auf dem PI:</ins>
-Der SPI wird benötigt, um die Kommunikation zwischen dem Pi und dem N2K-Bus aufzubauen, da der Pi CAN nicht selbst empfangen kann. Dazu wird das MCP2515 Modul eingesetzt.
-
+Der SPI wird benötigt, um die Kommunikation zwischen dem Pi und dem N2K-Bus aufzubauen, da der Pi CAN nicht selbst empfangen kann. Dazu wird das MCP2515 Modul eingesetzt. \
 **Im Terminal:**
 ```text
 sudo nano /boot/firmware/config.txt (auf unserem Pi, auf einem anderen kann auch: /boot/config.txt reichen)
@@ -159,7 +158,7 @@ dtoverlay=mcp2515-can0,oscillator=16000000,interrupt=25
 dtoverlay=spi-bcm2835 
 ```
 
-**Schließen und ins Terminal:**\
+**Schließen und ins Terminal:**
 ```text
 sudo apt update
 ```
@@ -207,15 +206,15 @@ sudo reboot
 ```text
 ip link show can0
 ```
-**Interface aktivieren:** \
+**Interface aktivieren:** 
 ```text
 sudo ip link set can0 up type can bitrate 250000
 ```
-**Prüfen: muss state UP haben:** \
+**Prüfen: muss state UP haben:** 
 ```text
 ip link show can0
 ```
-**Interface wieder aussschalten (wird beim booten wieder aktiviert):** \
+**Interface wieder aussschalten (wird beim booten wieder aktiviert):** 
 ```text
 sudo ip link set can0 down
 ```
@@ -226,8 +225,8 @@ sudo apt update && sudo apt install python3-kivy
 
 
 
-#### Weitere nützliche Befehle:
-<ins>Aktuellen Git Stand auf den PI ziehen:</ins> \
+#### Weitere nützliche Befehle: \
+<ins>Aktuellen Git Stand auf den PI ziehen:</ins> 
 ```text
 cd ~ /Desktop/Master_Code 	  (in der Ordner gehen)
 ```
@@ -256,17 +255,17 @@ git pull                          (aktuellen Stand des Branches vom Server holen
 sudo reboot                       (Neustart des Systems)
 ```
 
-<ins>Fehlersuche:</ins> \
+<ins>Fehlersuche:</ins> 
 ```text
 journalctl –user -u display.service -n50 –no-pager 
 ```
 
-<ins>Routine starten:</ins> \
+<ins>Routine starten:</ins> 
 ```text
 systemctl –user restart display.service 
 ```
 
-<ins>Routine stoppen:</ins> \
+<ins>Routine stoppen:</ins> 
 ```text
 pkill -f display.py
 ```
